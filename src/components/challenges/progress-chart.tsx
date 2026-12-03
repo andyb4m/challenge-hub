@@ -13,19 +13,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { SERIES_COLORS } from "@/components/challenges/series-colors";
 
-// Summer palette ported from the legacy Chart.js progress chart
-// (docs/legacy-summerfit-handoff.md §3.4).
-const SERIES_COLORS = [
-  "#f97316",
-  "#06b6d4",
-  "#fbbf24",
-  "#ec4899",
-  "#10b981",
-  "#8b5cf6",
-  "#f43f5e",
-  "#3b82f6",
-];
 // A second, non-color cue per line (WCAG 1.4.1): solid, dashed, dotted.
 // Three patterns against eight colors means players sharing a color once
 // there are more than eight (index i and i+8) still get different dashes.

@@ -28,6 +28,7 @@ import { VarietyManageCard } from "@/components/challenges/variety-manage-card";
 import { ZoneManageCard } from "@/components/challenges/zone-manage-card";
 import { InviteLinkButton } from "@/components/challenges/invite-link-button";
 import { DeleteChallengeCard } from "@/components/challenges/delete-challenge-card";
+import { ChallengeRecapLauncher } from "@/components/challenges/challenge-recap";
 
 function ChallengeDetail({ challengeId }: { challengeId: string }) {
   const { user, profile } = useAuth();
@@ -79,9 +80,19 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
           <p className="text-sm text-muted">{challenge.description}</p>
         )}
         {status === "ended" && (
-          <p className="rounded-md border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success">
-            Challenge completed! <span aria-hidden="true">🏁</span> Check out the final ranking below.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-success/30 bg-success/10 px-4 py-3">
+            <p className="text-sm font-medium text-success">
+              Challenge completed! <span aria-hidden="true">🏁</span> Check out the final ranking below.
+            </p>
+            {isMember && (
+              <ChallengeRecapLauncher
+                challenge={challenge}
+                members={members}
+                activities={activities}
+                viewerUid={user.uid}
+              />
+            )}
+          </div>
         )}
         {status === "upcoming" && (
           <p className="rounded-md border border-info/30 bg-info/10 px-4 py-3 text-sm font-medium text-info">
