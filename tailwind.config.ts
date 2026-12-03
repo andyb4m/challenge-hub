@@ -78,6 +78,16 @@ const config: Config = {
         "gradient-hero":
           "linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)",
       },
+      keyframes: {
+        // Recap slides: a short rise-and-fade as each slide appears
+        "recap-in": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "recap-in": "recap-in 320ms cubic-bezier(0.16, 1, 0.3, 1)",
+      },
       boxShadow: {
         card: "0 20px 25px -5px rgba(0, 0, 0, 0.3)",
         glow: "0 0 20px rgba(99, 102, 241, 0.4)",
