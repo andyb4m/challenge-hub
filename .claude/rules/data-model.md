@@ -25,6 +25,7 @@ Field-level types: `src/types/user.ts`, `challenge.ts`, `activity.ts`. Path help
 - `Challenge.scoring?: "goal" | "zone" | "variety"` — read via `challengeScoring()` (`src/lib/challenges/scoring.ts`).
 - `Activity.source: "strava" | "manual"`, `stravaActivityId: number | null`. Strava-sourced activities are written only by Admin-SDK server code; rules enforce `source == 'manual'` on client creates.
 - **Deletes are not source-restricted.** A member can delete any of their own activities via `deleteActivity()` (`src/lib/challenges/service.ts`), Strava-synced included. This doesn't touch Strava: if a later webhook event touches that activity, `syncStravaActivity`'s self-healing recreates it. No tombstones — accepted tradeoff for a ~15-person app, documented in the function's doc comment.
+- **Strava syncs only workouts started after `User.strava.connectedAt`** (`startedBeforeConnection` in `src/lib/strava/sync.ts`); there is no backfill on connect. Members logged earlier workouts by hand, so importing them would duplicate entries. Events for pre-connect workouts are ignored entirely, neither creating nor removing entries (removal on a confirmed Strava delete still applies). Reconnecting resets `connectedAt`.
 - `User.maxHeartRate?: number | null` — self-reported on `/profile`, bpm. Required for Strava zone-training sync (see Zone challenges below); unset or null skips it entirely, same as "no HR monitor."
 
 ## Zone challenges

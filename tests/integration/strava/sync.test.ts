@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // --- A minimal in-memory Firestore fake, tailored to what sync.ts uses:
 // collection(path).doc(id).get()/.update(), collection(path).where(...).get(),
 // doc(path) as a batch target, and batch delete/update/set/commit.
-const { fakeDb, fakeStore, mockFetchStravaActivity, mockFetchActivityStreams, mockGetValidToken, mockFetchRecentActivities } =
+const { fakeDb, fakeStore, mockFetchStravaActivity, mockFetchActivityStreams, mockGetValidToken } =
   vi.hoisted(() => {
     const store = new Map<string, any>();
     let counter = 0;
@@ -150,7 +150,6 @@ const { fakeDb, fakeStore, mockFetchStravaActivity, mockFetchActivityStreams, mo
       mockFetchStravaActivity: vi.fn(),
       mockFetchActivityStreams: vi.fn(),
       mockGetValidToken: vi.fn(),
-      mockFetchRecentActivities: vi.fn(),
     };
   });
 
@@ -166,18 +165,19 @@ vi.mock("@/lib/strava/client", () => ({
   fetchStravaActivity: mockFetchStravaActivity,
   fetchActivityStreams: mockFetchActivityStreams,
   getValidToken: mockGetValidToken,
-  fetchRecentActivities: mockFetchRecentActivities,
 }));
 
 import {
   syncStravaActivity,
   removeStravaActivity,
   findUidByAthleteId,
+  startedBeforeConnection,
 } from "@/lib/strava/sync";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 
 const UID = "uid-1";
 const ATHLETE_ID = 42;
+const CONNECTED_AT = "2026-07-10T12:00:00.000Z";
 const MAX_HR = 200; // round number -> clean zone boundaries at 120/140/160/180bpm
 
 function seed() {
@@ -190,6 +190,7 @@ function seed() {
       accessToken: "token-abc",
       refreshToken: "refresh-abc",
       expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      connectedAt: CONNECTED_AT,
     },
   });
   fakeStore.set("challenges/ch-goal", {
@@ -378,6 +379,40 @@ describe("Strava activity sync", () => {
     const goalMember = fakeStore.get(`challenges/ch-goal/members/${UID}`);
     expect(goalMember.totalDistance).toBe(0);
     expect(goalMember.activityCount).toBe(0);
+  });
+
+  it("ignores a workout started before Strava was connected (no backfill, no duplicates of manual entries)", async () => {
+    mockFetchStravaActivity.mockResolvedValue(
+      baseActivity({ start_date: "2026-07-05T06:00:00Z" }) // in the window, before CONNECTED_AT
+    );
+    mockFetchActivityStreams.mockResolvedValue(z2z3Stream);
+
+    await syncStravaActivity(UID, 999);
+
+    expect(mockFetchActivityStreams).not.toHaveBeenCalled();
+    expect(fakeStore.get(`challenges/ch-goal/members/${UID}`).activityCount).toBe(0);
+    expect(fakeStore.get(`challenges/ch-zone/members/${UID}`).activityCount).toBe(0);
+  });
+
+  it("leaves an existing entry alone when its workout predates the connection (e.g. after reconnecting)", async () => {
+    mockFetchStravaActivity.mockResolvedValue(baseActivity());
+    mockFetchActivityStreams.mockResolvedValue(null);
+    await syncStravaActivity(UID, 999);
+
+    // Reconnected later: the workout now predates connectedAt
+    fakeStore.get(`users/${UID}`).strava.connectedAt = "2026-07-20T00:00:00.000Z";
+    await syncStravaActivity(UID, 999);
+
+    expect(fakeStore.get(`challenges/ch-goal/members/${UID}`).activityCount).toBe(1);
+  });
+
+  it("startedBeforeConnection compares instants and treats unreadable timestamps as not before", () => {
+    const at = "2026-07-10T12:00:00.000Z";
+    expect(startedBeforeConnection({ start_date: "2026-07-10T11:59:59Z" }, at)).toBe(true);
+    expect(startedBeforeConnection({ start_date: "2026-07-10T12:00:00Z" }, at)).toBe(false);
+    expect(startedBeforeConnection({ start_date: "2026-07-11T06:00:00Z" }, at)).toBe(false);
+    expect(startedBeforeConnection({ start_date: "2026-07-05T06:00:00Z" }, undefined)).toBe(false);
+    expect(startedBeforeConnection({ start_date: "2026-07-05T06:00:00Z" }, "garbage")).toBe(false);
   });
 
   it("findUidByAthleteId resolves a connected athlete id to its uid", async () => {

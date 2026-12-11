@@ -103,8 +103,9 @@ export function StravaCard({
       <CardHeader>
         <CardTitle>Strava</CardTitle>
         <CardDescription>
-          Connect Strava so your activities count towards challenges
-          automatically.
+          Connect Strava so workouts you record from then on count towards
+          your challenges automatically. Earlier workouts aren&apos;t
+          imported, so log those by hand.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
