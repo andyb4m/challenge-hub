@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-[80vh] items-center justify-center p-4">
+    <main className="flex min-h-[80vh] items-center justify-center px-5 py-8">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Reset your password</CardTitle>

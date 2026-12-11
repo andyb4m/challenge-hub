@@ -13,8 +13,8 @@ function ActivityContent() {
   const loading = loadingChallenges || loadingActivities;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
-      <h1 className="text-2xl font-bold text-foreground">Activity</h1>
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
+      <h1 className="text-xl font-semibold text-foreground">Activity</h1>
       {loading ? (
         <ActivityListSkeleton />
       ) : (

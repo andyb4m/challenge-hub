@@ -10,7 +10,7 @@ export function JoinCardSkeleton() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-9 w-36" />
+        <Skeleton className="h-11 w-36 rounded-xl" />
       </CardContent>
     </Card>
   );

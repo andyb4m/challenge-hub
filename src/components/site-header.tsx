@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
 import { signOutUser } from "@/lib/auth/service";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account-menu";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-10 border-b border-line bg-background/90 backdrop-blur-xl",
+        "sticky top-0 z-10 border-b border-line bg-background",
         // Bottom nav owns navigation on mobile once signed in — this bar
         // would just be a permanent, non-functional wordmark strip there.
         // Signed-out flows (landing/login/register) still need it for
@@ -28,7 +28,7 @@ export function SiteHeader() {
         !loading && user && "hidden sm:block"
       )}
     >
-      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5">
         <Link href="/" className="font-semibold text-foreground">
           Challenge Hub
         </Link>
@@ -45,13 +45,14 @@ export function SiteHeader() {
           </div>
         ) : (
           <nav className="flex items-center gap-2">
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Sign in
-              </Button>
+            <Link
+              href="/login"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Sign in
             </Link>
-            <Link href="/register">
-              <Button size="sm">Get started</Button>
+            <Link href="/register" className={buttonVariants({ size: "sm" })}>
+              Get started
             </Link>
           </nav>
         )}

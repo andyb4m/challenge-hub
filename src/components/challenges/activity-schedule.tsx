@@ -36,7 +36,7 @@ export function ActivitySchedule({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-muted">No activity logged yet — get moving!</p>
+      <p className="text-sm text-muted">Nothing logged yet</p>
     );
   }
 
@@ -62,17 +62,17 @@ export function ActivitySchedule({
             <div
               className={cn(
                 "flex gap-4 py-3",
-                !isLast && "border-b border-line/40"
+                !isLast && "border-b border-line"
               )}
             >
               <div className="flex w-11 shrink-0 flex-col items-center gap-0.5 pt-0.5">
-                <span className="text-xs uppercase text-muted">
+                <span className="text-xs text-muted">
                   {isToday ? "Today" : weekdayLabel(group.date)}
                 </span>
                 <span
                   className={cn(
-                    "flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold",
-                    isToday ? "bg-primary text-white" : "text-foreground"
+                    "flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold",
+                    isToday ? "bg-foreground text-background" : "text-foreground"
                   )}
                 >
                   {dayNumber(group.date)}
@@ -82,14 +82,9 @@ export function ActivitySchedule({
                 {group.activities.map((activity) => (
                   <div
                     key={activity.id}
-                    className={cn(
-                      "min-w-0 rounded-lg border-l-4 bg-card py-2 pl-3 pr-3",
-                      activity.source === "strava"
-                        ? "border-l-strava"
-                        : "border-l-primary"
-                    )}
+                    className="min-w-0 rounded-xl border border-line bg-card px-3 py-2"
                   >
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="break-words text-sm font-medium text-foreground">
                       {activity.name}
                       {activity.source === "strava" && <StravaBadge className="ml-1.5" />}
                     </p>
