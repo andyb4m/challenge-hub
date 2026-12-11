@@ -1,6 +1,7 @@
 // Summer palette ported from the legacy Chart.js progress chart
-// (docs/legacy-summerfit-handoff.md §3.4). Shared by the progress chart
-// (one colour per player) and the end-of-challenge recap (slide accents).
+// (docs/legacy-summerfit-handoff.md §3.4). Now only the end-of-challenge
+// recap's slide accents use it: the recap is exempt from the one-accent
+// rule (ui-conventions.md); the progress chart uses the logbook palette.
 export const SERIES_COLORS = [
   "#f97316",
   "#06b6d4",

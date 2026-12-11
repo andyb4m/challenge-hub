@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDateRange, formatDayShort, formatZoneTime } from "@/lib/format";
+import { formatDateRange, formatDayShort, formatOrdinal, formatZoneTime } from "@/lib/format";
 
 describe("formatZoneTime", () => {
   it("writes hours and minutes out, never a bare 'm'", () => {
@@ -29,5 +29,13 @@ describe("formatDateRange", () => {
 
   it("shows both years when the range crosses one", () => {
     expect(formatDateRange("2026-12-28", "2027-01-03")).toBe("28 Dec 2026 – 3 Jan 2027");
+  });
+});
+
+describe("formatOrdinal", () => {
+  it("handles st / nd / rd / th, including the teens", () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 112].map(formatOrdinal)).toEqual([
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "112th",
+    ]);
   });
 });

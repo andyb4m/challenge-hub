@@ -17,75 +17,65 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * The legacy "Training Analytics" card: each member's low/high intensity
- * ratio with a good/poor badge, plus the 80/20 explainer.
+ * "Low-intensity share": each member's bonus ratio (easy vs hard
+ * training, Z3 excluded) on a track with the bonus range shaded teal.
+ * Teal marker and figure inside the range, light grey outside; no
+ * red/green. Band and multiplier come from the challenge's zone rules.
  */
 export function ZoneAnalytics({
   challenge,
   members,
+  currentUid,
 }: {
   challenge: Challenge;
   members: ChallengeMember[];
+  currentUid?: string;
 }) {
   const config = challenge.zoneConfig ?? DEFAULT_ZONE_CONFIG;
-  const withActivity = members.filter(
-    (m) => lowIntensityRatio(m) !== null
-  );
+  const low = Math.round(config.bonus.low * 100);
+  const high = Math.round(config.bonus.high * 100);
+  const withActivity = members.filter((m) => lowIntensityRatio(m) !== null);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Training analytics</CardTitle>
+        <CardTitle>Low-intensity share</CardTitle>
         <CardDescription>
-          Share of low-intensity training (Z2 + recovery) vs high (Z4 + Z5).
+          Easy (Z2 + recovery) as a share of easy plus hard (Z4 + Z5) training. Bonus range {low}–{high}%
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {withActivity.length === 0 ? (
-          <p className="text-sm text-muted">
-            No zone training logged yet — ratios appear once someone starts.
-          </p>
+          <p className="text-sm text-muted">No zone training logged yet</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {withActivity.map((member) => {
               const ratio = lowIntensityRatio(member)!;
               const inBand = hasZoneBonus(member, config);
+              const isMe = member.uid === currentUid;
               return (
-                <li key={member.uid} className="flex flex-col gap-1.5 text-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="truncate text-muted">
+                <li key={member.uid} className="flex flex-col gap-2 text-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className={cn("truncate", isMe ? "font-semibold text-foreground" : "text-foreground")}>
                       {member.displayName}
+                      {isMe && <span className="ml-2 text-xs font-medium text-primary">You</span>}
                     </span>
-                    <span
-                      className={cn(
-                        "shrink-0 text-xs font-semibold",
-                        inBand ? "text-success" : "text-error"
-                      )}
-                    >
-                      {displayRatioPercent(ratio, config)}% low intensity
-                      {/* Green/red alone carries in-band status; sighted users
-                          also get the marker's position on the gauge below,
-                          which is aria-hidden, so say it in words here. */}
+                    <span className={cn("shrink-0 font-medium", inBand ? "text-teal" : "text-muted")}>
+                      {displayRatioPercent(ratio, config)}%
                       <span className="sr-only">
                         {inBand ? ", in the bonus range" : ", outside the bonus range"}
                       </span>
                     </span>
                   </div>
-                  <div
-                    className="relative h-1.5 rounded-full bg-background-secondary"
-                    aria-hidden="true"
-                  >
+                  <div className="relative h-2 rounded-full bg-background-secondary" aria-hidden="true">
                     <div
-                      className="absolute inset-y-0 rounded-full bg-success/20"
-                      style={{
-                        left: `${config.bonus.low * 100}%`,
-                        width: `${(config.bonus.high - config.bonus.low) * 100}%`,
-                      }}
+                      className="absolute inset-y-0 bg-teal/25"
+                      style={{ left: `${config.bonus.low * 100}%`, width: `${(config.bonus.high - config.bonus.low) * 100}%` }}
                     />
                     <div
                       className={cn(
-                        "absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                        inBand ? "bg-success" : "bg-error"
+                        "absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full",
+                        inBand ? "bg-teal" : "bg-muted"
                       )}
                       style={{ left: `${ratio * 100}%` }}
                     />
@@ -95,12 +85,8 @@ export function ZoneAnalytics({
             })}
           </ul>
         )}
-        <p className="rounded-md border border-info/30 bg-info/10 px-4 py-3 text-xs text-info">
-          <span className="font-semibold">Low-intensity bonus:</span> endurance
-          athletes improve fastest when most training stays easy. Keep your
-          low-intensity share between {Math.round(config.bonus.low * 100)}%
-          and {Math.round(config.bonus.high * 100)}% and all your points get
-          ×{config.bonus.multiplier}.
+        <p className="text-xs text-muted">
+          Inside the shaded range, all your points count ×{config.bonus.multiplier}
         </p>
       </CardContent>
     </Card>
