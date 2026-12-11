@@ -1,11 +1,13 @@
 import { type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-// Flat by design — no border, no ambient shadow. Surfaces separate from the
-// page by background color alone (bg-card vs. the darker page background).
+// Flat: the surface colour plus a hairline border, no shadow.
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-2xl bg-card", className)} {...props} />
+    <div
+      className={cn("rounded-2xl border border-line bg-card", className)}
+      {...props}
+    />
   );
 }
 
@@ -13,7 +15,7 @@ export function CardHeader({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1.5 p-6", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1 p-5", className)} {...props} />;
 }
 
 export function CardTitle({
@@ -22,7 +24,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn("text-lg font-semibold text-foreground", className)}
+      className={cn("text-base font-semibold text-foreground", className)}
       {...props}
     />
   );
@@ -39,7 +41,7 @@ export function CardContent({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6 pt-0", className)} {...props} />;
+  return <div className={cn("p-5 pt-0", className)} {...props} />;
 }
 
 export function CardFooter({
@@ -47,6 +49,6 @@ export function CardFooter({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex items-center p-6 pt-0", className)} {...props} />
+    <div className={cn("flex items-center p-5 pt-0", className)} {...props} />
   );
 }

@@ -10,7 +10,17 @@ paths:
 
 ## Design system
 
-Dark navy theme (`#0f0f23` / `#16213e`), indigo→purple gradient primary buttons. Inter via a runtime Google Fonts `<link>` — **not** `next/font`, which keeps builds offline-safe. Ported from the legacy app; see `docs/legacy-summerfit-handoff.md` before restyling.
+Character: a coach's logbook — calm, factual, numbers first. Signature element: the zone split bar (low / mid / high intensity). Replaced the legacy indigo-gradient look in Dec 2026; `docs/legacy-summerfit-handoff.md` is history for styling now, still the source for zone scoring.
+
+- **Colours** (`tailwind.config.ts`; existing token names, remapped): one tinted dark ramp — `background` #0D1020, `card` #161A2E, `raised` #1E2340; text `foreground` / `muted` / `faint` (#E8EAF2 / #A3A8BF / #8A90A8, all ≥4.8:1 on every surface); `line` is the 8% white border pre-blended solid (keep it solid so `/60`-style modifiers work), `line-strong` for form-control outlines (≥3:1). **One accent**, `primary` #F0A35E, only for primary actions and the current user's row/line; text on it is `text-background`. `teal` #5EC4B6 means "in bonus range" (and positive state via `success`) and nothing else. Red (`error`) only for errors and destructive actions. Third-party brand colours (Strava orange, Google's button) follow their owners' rules. No gradients, glows or coloured shadows.
+- **Type**: Inter via a runtime Google Fonts `<link>` (**not** `next/font`, which keeps builds offline-safe), weights 400–600 only — `font-semibold` is the heaviest. Sentence case. Tabular figures are on globally (`globals.css`).
+- **Copy we write**: no emoji, no exclamation marks, no greeting headlines, no trailing period on short labels. User-entered text (challenge names, descriptions, activity names, variety labels) is shown exactly as typed.
+- **Numbers**: one English format, from `src/lib/format.ts` — dates "23 Nov", ranges "1 Oct – 30 Nov", time "10 h 45 min" (never "645m", which reads as metres). Points keep `formatScore`'s format.
+- **Zone rules are never hardcoded**: bonus band and multiplier always come from the challenge's `zoneConfig` (see "Never hardcode zone numbers" below).
+- **Icons**: only `src/components/ui/icons.tsx` — hand-drawn line icons, 24-unit grid, stroke 1.5, shown at 16–18px. No icon library.
+- **Spacing and shape**: 4px grid; card padding 16–20, page edge 20; radii — cards 16 (`rounded-2xl`), controls 10–12; touch targets ≥44px (every `Button` size is 44px tall).
+- **Motion**: no looping or pulsing animation (skeletons are static), no `transition-all`; transition colour, opacity or transform only.
+- **Exception**: the end-of-challenge recap (`ChallengeRecap`) is a celebration and may break these rules (colour accents, louder copy).
 
 ## Patterns to follow
 

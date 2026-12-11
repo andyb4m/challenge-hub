@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0f23",
+  themeColor: "#0D1020",
   viewportFit: "cover",
 };
 
@@ -58,7 +58,7 @@ export default function RootLayout({
             targets the Pages Router; the App Router root layout applies
             this link to every page */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
       </head>
