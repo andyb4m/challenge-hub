@@ -109,22 +109,3 @@ export async function fetchActivityStreams(
 
   return { time: streams.time.data, heartrate: streams.heartrate.data };
 }
-
-export async function fetchRecentActivities(
-  accessToken: string,
-  afterTimestamp: number
-): Promise<StravaActivity[]> {
-  const url = new URL(`${STRAVA_API_BASE}/athlete/activities`);
-  url.searchParams.set("after", String(afterTimestamp));
-  url.searchParams.set("per_page", "100");
-
-  const res = await fetch(url.toString(), {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Strava activities fetch failed: ${res.status}`);
-  }
-
-  return res.json() as Promise<StravaActivity[]>;
-}

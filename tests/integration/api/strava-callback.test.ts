@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const {
   mockVerifyState,
   mockExchangeCodeForTokens,
-  mockBackfillStravaActivities,
   mockUpdate,
   mockDoc,
   mockCollection,
@@ -14,7 +13,6 @@ const {
   return {
     mockVerifyState: vi.fn(),
     mockExchangeCodeForTokens: vi.fn(),
-    mockBackfillStravaActivities: vi.fn(async () => {}),
     mockUpdate,
     mockDoc,
     mockCollection,
@@ -28,10 +26,6 @@ vi.mock("@/lib/firebase/admin", () => ({
 vi.mock("@/lib/strava/oauth", () => ({
   verifyState: mockVerifyState,
   exchangeCodeForTokens: mockExchangeCodeForTokens,
-}));
-
-vi.mock("@/lib/strava/sync", () => ({
-  backfillStravaActivities: mockBackfillStravaActivities,
 }));
 
 import { GET } from "@/app/api/strava/callback/route";
@@ -71,7 +65,7 @@ describe("GET /api/strava/callback", () => {
     expect(res.headers.get("location")).toBe("http://localhost:3000/profile?strava=error");
   });
 
-  it("stores the connection, backfills, and redirects to /profile?strava=connected", async () => {
+  it("stores the connection (no backfill) and redirects to /profile?strava=connected", async () => {
     mockVerifyState.mockReturnValue("uid-1");
     mockExchangeCodeForTokens.mockResolvedValue({
       access_token: "access",
@@ -93,7 +87,6 @@ describe("GET /api/strava/callback", () => {
         connectedAt: expect.any(String),
       },
     });
-    expect(mockBackfillStravaActivities).toHaveBeenCalledWith("uid-1");
     expect(res.headers.get("location")).toBe(
       "http://localhost:3000/profile?strava=connected"
     );

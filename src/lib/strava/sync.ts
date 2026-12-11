@@ -12,7 +12,6 @@ import { mapStravaSportType } from "@/lib/strava/sport-type";
 import { computeZoneMinutesFromStream, type ZoneMinutes } from "@/lib/strava/zones";
 import {
   fetchActivityStreams,
-  fetchRecentActivities,
   fetchStravaActivity,
   getValidToken,
 } from "@/lib/strava/client";
@@ -62,6 +61,22 @@ export function decideZoneActivity(
     return null;
   }
   return buildStravaZoneActivity(stravaActivity, zones, challenge, uid);
+}
+
+/**
+ * True when a Strava activity started before the athlete connected Strava
+ * to Challenge Hub. Such activities are never synced: members log earlier
+ * workouts by hand, so importing them would duplicate those entries. An
+ * unreadable timestamp on either side counts as "not before" (sync as usual).
+ */
+export function startedBeforeConnection(
+  stravaActivity: Pick<StravaActivity, "start_date">,
+  connectedAt: string | undefined
+): boolean {
+  const started = Date.parse(stravaActivity.start_date);
+  const connected = Date.parse(connectedAt ?? "");
+  if (Number.isNaN(started) || Number.isNaN(connected)) return false;
+  return started < connected;
 }
 
 // ---------------------------------------------------------------------------
@@ -308,6 +323,11 @@ export async function syncStravaActivity(
 
   if (activity.athlete.id !== user.strava.athleteId) return; // defensive
 
+  // Workouts from before connecting are left alone, neither created nor
+  // removed: they were logged by hand (or synced by the old backfill) and
+  // stay as they are.
+  if (startedBeforeConnection(activity, user.strava.connectedAt)) return;
+
   // Zone sync needs the athlete's own max HR (self-reported on /profile) to
   // compute zone minutes from the raw stream — skip entirely without one,
   // same treatment as "no HR monitor" rather than guessing one.
@@ -364,39 +384,4 @@ export async function removeStravaActivity(
 
   const challenges = await fetchUserChallenges(db, user.challengeIds ?? []);
   await removeFromAllChallenges(db, challenges, uid, stravaActivityId);
-}
-
-/**
- * Pulls recent Strava activities (since the earliest start date among the
- * user's goal/zone challenges) and syncs each one. Run once right after
- * connecting Strava, so activities logged before the connection still
- * count. Re-fetches each activity individually via syncStravaActivity for
- * one shared code path — slightly more Strava API calls than strictly
- * necessary, but this only runs on connect, not per-request.
- */
-export async function backfillStravaActivities(uid: string): Promise<void> {
-  const db = adminDb();
-  const userSnap = await db.collection(COLLECTIONS.users).doc(uid).get();
-  if (!userSnap.exists) return;
-  const user = userSnap.data() as User;
-  if (!user.strava) return;
-
-  const challenges = await fetchUserChallenges(db, user.challengeIds ?? []);
-  const relevant = challenges.filter((c) => challengeScoring(c) !== "variety");
-  if (relevant.length === 0) return;
-
-  const earliestStart = relevant.reduce(
-    (min, c) => (c.startDate < min ? c.startDate : min),
-    relevant[0].startDate
-  );
-  const afterTimestamp = Math.floor(
-    new Date(`${earliestStart}T00:00:00Z`).getTime() / 1000
-  );
-
-  const tokens = await refreshAndPersistTokens(db, uid, user.strava);
-  const activities = await fetchRecentActivities(tokens.accessToken, afterTimestamp);
-
-  for (const activity of activities) {
-    await syncStravaActivity(uid, activity.id);
-  }
 }

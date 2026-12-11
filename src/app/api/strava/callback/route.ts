@@ -2,15 +2,14 @@ import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { exchangeCodeForTokens, verifyState } from "@/lib/strava/oauth";
-import { backfillStravaActivities } from "@/lib/strava/sync";
 
 /**
  * Strava redirects the browser here after the user authorizes (or
  * denies) the connection. Verifies the signed state param, exchanges the
- * code for tokens, stores the connection, then backfills recent
- * activities before redirecting back to /profile — all awaited inline
- * rather than fired in the background, since serverless functions aren't
- * guaranteed to keep running after the response is sent.
+ * code for tokens and stores the connection, then redirects back to
+ * /profile. No backfill: only workouts started after `connectedAt` sync
+ * (see `startedBeforeConnection` in src/lib/strava/sync.ts), because
+ * members log earlier workouts by hand.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -38,8 +37,6 @@ export async function GET(request: Request) {
           connectedAt: new Date().toISOString(),
         },
       });
-
-    await backfillStravaActivities(uid);
   } catch (err) {
     console.error("Strava connect failed:", err);
     profileUrl.searchParams.set("strava", "error");

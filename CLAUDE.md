@@ -43,6 +43,7 @@ Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-han
 - Zone rules **are** creator-editable (reversed an earlier "fixed defaults" decision), same footing as variety kinds.
 - Registration stays open; only joining a specific challenge needs an invite link.
 - Variety challenges are manual-entry only — Strava `sport_type` can't map onto a custom kind catalog. Goal and zone challenges sync.
+- No Strava backfill: only workouts started after connecting sync, so they never duplicate hand-logged entries.
 - PWA, not app stores. Capacitor wrapping deferred (Apple review risk, OAuth rework).
 - Account deletion removes the user's own data but does not cascade-delete challenges they created (`createdBy` is left dangling). Accepted tradeoff.
 - Landing page (`/`) stays minimal, not marketing — users arrive via invite links. Signed-in users redirect to `/challenges`.
