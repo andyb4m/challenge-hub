@@ -3,29 +3,27 @@
 @tailwind utilities;
 
 /*
- * Design tokens ported from the legacy running-challenge app
- * (docs/legacy-summerfit-handoff.md §4). Dark theme only — that IS the
- * product's identity. The canonical palette lives in tailwind.config.ts;
- * the variables here exist for the per-challenge theme-override mechanism
- * (a challenge page can re-declare accents in a scoped wrapper later).
+ * Dark theme only. The palette lives in tailwind.config.ts; these two
+ * variables cover the body before Tailwind classes apply.
+ * Rules: .claude/rules/ui-conventions.md (Design system).
  */
 :root {
-  --background: #0f0f23;
-  --foreground: #ffffff;
-  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --background: #0D1020;
+  --foreground: #E8EAF2;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
+  /* Numbers first: every figure lines up in columns, app-wide */
+  font-variant-numeric: tabular-nums;
+  caret-color: #F0A35E;
 }
 
-/* Gradient-filled text, e.g. the accent word in headings (legacy pattern) */
-.text-gradient {
-  background: var(--gradient-primary);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+/* Browser surfaces follow the palette too */
+::selection {
+  background: rgba(240, 163, 94, 0.3);
+  color: #E8EAF2;
 }
 
 /* Date inputs: dark theme for the native calendar icon */

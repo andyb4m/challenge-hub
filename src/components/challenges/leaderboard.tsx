@@ -123,7 +123,7 @@ export function Leaderboard({
                         "h-full rounded-full",
                         scoring === "goal" && progress >= 1
                           ? "bg-success"
-                          : "bg-gradient-primary"
+                          : "bg-faint"
                       )}
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />

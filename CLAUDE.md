@@ -11,7 +11,7 @@ This file is a reference, not a changelog. Update sections in place; history liv
 | `ui-conventions.md` | `src/components/**`, `src/app/**/*.tsx` |
 | `admin.md` | `/admin` pages, admin API routes, `src/lib/admin/**` |
 
-Open items: `docs/tech-debt.md`. Legacy design + zone-scoring origin: `docs/legacy-summerfit-handoff.md` (read before changing zone scoring or styling).
+Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-handoff.md` (read before changing zone scoring; its styling is superseded by the design rules in `ui-conventions.md`).
 
 ## Stack
 
