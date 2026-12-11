@@ -2,84 +2,79 @@
 
 import Link from "next/link";
 import { RequireAuth } from "@/components/auth/require-auth";
-import { ChallengeCarousel } from "@/components/challenges/challenge-carousel";
+import { ChallengeCard } from "@/components/challenges/challenge-card";
 import { ChallengeListSkeleton } from "@/components/challenges/challenge-list-skeleton";
 import { HubHeader } from "@/components/challenges/hub-header";
-import { RecentActivityCard } from "@/components/challenges/recent-activity-card";
+import { LastFinishedCard } from "@/components/challenges/last-finished-card";
+import {
+  RecentActivityCard,
+  groupByChallenge,
+} from "@/components/challenges/recent-activity-card";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useMyChallenges, useMyOverview } from "@/lib/challenges/hooks";
 import { localToday, splitChallengesForHub } from "@/lib/challenges/scoring";
-import { Button } from "@/components/ui/button";
-
-const PAST_PREVIEW_COUNT = 3;
 
 function ChallengesContent() {
   const { profile } = useAuth();
   const { challenges, isLoading } = useMyChallenges();
   const overview = useMyOverview(challenges);
   const { current, past } = splitChallengesForHub(challenges, localToday());
+  // "Last finished" = latest end date (the past list is ordered by start)
+  const lastFinished = past.reduce<(typeof past)[number] | null>(
+    (latest, c) => (!latest || c.endDate > latest.endDate ? c : latest),
+    null
+  );
+  const recentGroups = groupByChallenge(overview.recentActivities);
+  const singleGroupName = recentGroups.length === 1 ? recentGroups[0].challengeName : null;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
+    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-6">
       {profile && <HubHeader profile={profile} />}
 
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Your challenges</h1>
-        <Link href="/challenges/new">
-          <Button size="icon" className="rounded-full" aria-label="New challenge">
-            <PlusIcon className="h-5 w-5" />
-          </Button>
-        </Link>
-      </div>
-
-      {isLoading ? (
-        <ChallengeListSkeleton />
-      ) : challenges.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line p-8 text-center">
-          <p className="text-muted">
-            You&apos;re not in any challenges yet.
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            Create one and share the invite link, or ask a friend for theirs.
-          </p>
-        </div>
-      ) : current.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line p-8 text-center">
-          <p className="text-muted">No active or upcoming challenges.</p>
-          <p className="mt-1 text-sm text-muted">
-            Create one, or check your past challenges below.
-          </p>
-        </div>
-      ) : (
-        <ChallengeCarousel challenges={current} />
-      )}
-
-      {past.length > 0 && (
-        <>
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-foreground">
-              Past challenges
-            </h2>
-            {past.length > PAST_PREVIEW_COUNT && (
-              <Link
-                href="/challenges/past"
-                className="text-sm text-muted hover:text-foreground"
-              >
-                See all
-              </Link>
-            )}
+      <section className="flex flex-col gap-3">
+        <h1 className="text-xl font-semibold text-foreground">Challenges</h1>
+        {isLoading ? (
+          <ChallengeListSkeleton />
+        ) : current.length === 0 ? (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-sm">
+            <span className="text-muted">No active challenge</span>
+            <Link href="/challenges/new" className="font-medium text-primary hover:underline">
+              Start one
+            </Link>
           </div>
-          <ChallengeCarousel challenges={past.slice(0, PAST_PREVIEW_COUNT)} />
-        </>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {current.map((challenge) => (
+              <ChallengeCard key={challenge.id} challenge={challenge} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {lastFinished && profile && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-base font-semibold text-foreground">Last finished</h2>
+            <Link href="/challenges/past" className="text-sm text-muted hover:text-foreground">
+              All past ({past.length})
+            </Link>
+          </div>
+          <LastFinishedCard challenge={lastFinished} viewerUid={profile.uid} />
+        </section>
       )}
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-foreground">Recent activity</h2>
-        <Link href="/activity" className="text-sm text-muted hover:text-foreground">
-          See all
-        </Link>
-      </div>
-      <RecentActivityCard activities={overview.recentActivities} />
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-semibold text-foreground">
+            Recent activity
+            {singleGroupName && <span className="font-normal text-muted"> · {singleGroupName}</span>}
+          </h2>
+          <Link href="/activity" className="shrink-0 text-sm text-muted hover:text-foreground">
+            See all
+          </Link>
+        </div>
+        <RecentActivityCard activities={overview.recentActivities} labelSingleGroup={false} />
+      </section>
     </main>
   );
 }
@@ -89,22 +84,5 @@ export default function ChallengesPage() {
     <RequireAuth>
       <ChallengesContent />
     </RequireAuth>
-  );
-}
-
-function PlusIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
   );
 }

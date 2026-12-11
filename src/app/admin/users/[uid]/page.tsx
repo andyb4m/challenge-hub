@@ -112,7 +112,7 @@ function AdminUserDetailContent({ uid }: { uid: string }) {
         </p>
       </div>
 
-      <RecentActivityCard activities={activities} variant="detailed" />
+      <RecentActivityCard activities={activities} />
     </div>
   );
 }
