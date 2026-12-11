@@ -1,50 +1,33 @@
-"use client";
-
 import Link from "next/link";
 import type { Challenge } from "@/types";
-import {
-  challengeStatus,
-  challengeSummary,
-  localToday,
-} from "@/lib/challenges/scoring";
-import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { challengeStatus, challengeTypeLabel, localToday } from "@/lib/challenges/scoring";
+import { formatDateRange, formatDayShort } from "@/lib/format";
+import { ChevronRightIcon } from "@/components/ui/icons";
 
-// Tinted badge pattern from the legacy design: rgba(color, .1) fill + colored text
-const statusStyles = {
-  upcoming: "bg-info/10 text-info",
-  active: "bg-success/10 text-success",
-  ended: "bg-white/5 text-muted",
-} as const;
-
+/** One challenge as a row: name, status line, meta line. */
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   const status = challengeStatus(challenge, localToday());
+  const statusLine =
+    status === "upcoming"
+      ? `Starts ${formatDayShort(challenge.startDate)}`
+      : status === "active"
+        ? `Active · ends ${formatDayShort(challenge.endDate)}`
+        : `Finished ${formatDayShort(challenge.endDate)}`;
 
   return (
-    <Link href={`/challenges/${challenge.id}`} className="block">
-      <Card className="transition-colors duration-200 hover:bg-card-hover">
-        <CardContent className="flex flex-col gap-2 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-              {challenge.name}
-            </h3>
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
-                statusStyles[status]
-              )}
-            >
-              {status}
-            </span>
-          </div>
-          <p className="text-sm text-muted">{challengeSummary(challenge)}</p>
-          <p className="text-xs text-faint">
-            {challenge.startDate} → {challenge.endDate} ·{" "}
-            {challenge.memberCount}{" "}
-            {challenge.memberCount === 1 ? "member" : "members"}
-          </p>
-        </CardContent>
-      </Card>
+    <Link
+      href={`/challenges/${challenge.id}`}
+      className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-5 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 className="text-base font-semibold text-foreground">{challenge.name}</h3>
+        <p className="text-sm text-muted">{statusLine}</p>
+        <p className="text-xs text-faint">
+          {formatDateRange(challenge.startDate, challenge.endDate)} · {challenge.memberCount}{" "}
+          {challenge.memberCount === 1 ? "member" : "members"} · {challengeTypeLabel(challenge)}
+        </p>
+      </div>
+      <ChevronRightIcon className="h-[18px] w-[18px] text-faint transition-colors group-hover:text-muted" />
     </Link>
   );
 }

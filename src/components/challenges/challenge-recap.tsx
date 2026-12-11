@@ -26,8 +26,9 @@ interface RecapProps {
  * "See the recap" button for an ended challenge. Also opens the recap by
  * itself the first time someone visits the ended challenge on this
  * device (remembered in localStorage; if storage is unavailable it just
- * doesn't auto-open). Waits until activities have loaded, so the recap
- * never flashes up with empty numbers.
+ * doesn't auto-open), and whenever the URL ends in #recap (the home
+ * screen's "See recap" link). Waits until activities have loaded, so the
+ * recap never flashes up with empty numbers.
  */
 export function ChallengeRecapLauncher(props: RecapProps) {
   const [open, setOpen] = useState(false);
@@ -36,6 +37,11 @@ export function ChallengeRecapLauncher(props: RecapProps) {
 
   useEffect(() => {
     if (!ready) return;
+    // "See recap" links elsewhere (the home screen) open it on purpose
+    if (window.location.hash === "#recap") {
+      setOpen(true);
+      return;
+    }
     const key = `recap-seen:${challengeId}`;
     try {
       if (window.localStorage.getItem(key)) return;

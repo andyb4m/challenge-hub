@@ -161,6 +161,26 @@ export function formatGoal(goal: ChallengeGoal): string {
   return formatTotal(goal.value, goal.unit);
 }
 
+/**
+ * Short type label for meta lines: "Zone points", "Run · 100 km",
+ * "Variety · 12 sports". No zone numbers here: those come from the
+ * challenge's zoneConfig wherever they're shown.
+ */
+export function challengeTypeLabel(
+  challenge: Pick<Challenge, "scoring" | "sportType" | "goal" | "varietyConfig">
+): string {
+  switch (challengeScoring(challenge)) {
+    case "goal": {
+      const sport = challenge.sportType ?? "Goal";
+      return challenge.goal ? `${sport} · ${formatGoal(challenge.goal)}` : sport;
+    }
+    case "zone":
+      return "Zone points";
+    case "variety":
+      return `Variety · ${varietyKinds(challenge).length} sports`;
+  }
+}
+
 /** One-line description of what kind of challenge this is. */
 export function challengeSummary(
   challenge: Pick<Challenge, "scoring" | "sportType" | "goal" | "varietyConfig">

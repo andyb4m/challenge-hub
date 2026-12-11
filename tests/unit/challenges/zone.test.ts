@@ -9,6 +9,7 @@ import {
   othersUsedInDay,
   recoveryUsedInWeek,
   zoneActivityPoints,
+  zoneSplit,
 } from "@/lib/challenges/zone";
 
 const config = DEFAULT_ZONE_CONFIG;
@@ -178,5 +179,31 @@ describe("othersUsedInDay", () => {
   it("ignores non-others activities", () => {
     const onlyTraining = [activities[2]];
     expect(othersUsedInDay(onlyTraining, "a", "2026-07-02")).toBe(false);
+  });
+});
+
+describe("zoneSplit", () => {
+  const member = (z: [number, number, number, number], recoveryCount = 0) => ({
+    zoneMinutes: { z2: z[0], z3: z[1], z4: z[2], z5: z[3] },
+    recoveryCount,
+  });
+
+  it("splits low (Z2 + recovery credit), mid (Z3) and high (Z4 + Z5)", () => {
+    const split = zoneSplit(member([270, 60, 50, 20], 1))!;
+    expect(split.minutes).toEqual({ low: 300, mid: 60, high: 70 });
+  });
+
+  it("always adds up to exactly 100%", () => {
+    // 1/3 each would floor to 33/33/33
+    expect(zoneSplit(member([10, 10, 5, 5]))!.percent).toEqual({ low: 34, mid: 33, high: 33 });
+    for (const z of [[1, 1, 1, 0], [7, 3, 0, 1], [645, 120, 80, 33]] as const) {
+      const p = zoneSplit(member([...z]))!.percent;
+      expect(p.low + p.mid + p.high).toBe(100);
+    }
+  });
+
+  it("is null without any zone time", () => {
+    expect(zoneSplit(member([0, 0, 0, 0]))).toBeNull();
+    expect(zoneSplit({})).toBeNull();
   });
 });

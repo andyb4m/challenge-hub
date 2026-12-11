@@ -72,6 +72,50 @@ export function lowIntensityRatio(
   return low / (low + high);
 }
 
+export interface ZoneSplit {
+  /** Minutes: low = Z2 + 30 per recovery activity, mid = Z3, high = Z4 + Z5 */
+  minutes: { low: number; mid: number; high: number };
+  /** Whole-number shares of the three, always summing to exactly 100 */
+  percent: { low: number; mid: number; high: number };
+}
+
+/**
+ * The zone split bar's numbers: low / mid / high intensity as shares of
+ * all three. Unlike lowIntensityRatio (the bonus ratio, which leaves Z3
+ * out), this includes mid, so the bar's three labels add up to 100%.
+ * Rounded with the largest-remainder method so they never sum to 99 or
+ * 101. Null when there is no zone time at all.
+ */
+export function zoneSplit(
+  member: Pick<ChallengeMember, "zoneMinutes" | "recoveryCount">
+): ZoneSplit | null {
+  const zones = member.zoneMinutes ?? { z2: 0, z3: 0, z4: 0, z5: 0 };
+  const minutes = {
+    low: zones.z2 + 30 * (member.recoveryCount ?? 0),
+    mid: zones.z3,
+    high: zones.z4 + zones.z5,
+  };
+  const total = minutes.low + minutes.mid + minutes.high;
+  if (total <= 0) return null;
+
+  const keys = ["low", "mid", "high"] as const;
+  const exact = keys.map((k) => (minutes[k] / total) * 100);
+  const floored = exact.map(Math.floor);
+  let leftover = 100 - floored.reduce((a, b) => a + b, 0);
+  const byRemainder = keys
+    .map((_, i) => i)
+    .sort((a, b) => exact[b] - floored[b] - (exact[a] - floored[a]));
+  for (const i of byRemainder) {
+    if (leftover <= 0) break;
+    floored[i] += 1;
+    leftover -= 1;
+  }
+  return {
+    minutes,
+    percent: { low: floored[0], mid: floored[1], high: floored[2] },
+  };
+}
+
 export function hasZoneBonus(
   member: Pick<ChallengeMember, "zoneMinutes" | "recoveryCount">,
   config: ZoneConfig

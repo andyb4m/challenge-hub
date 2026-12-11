@@ -1,21 +1,14 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function ChallengeListSkeleton() {
+/** Shape-matched to ChallengeCard rows. */
+export function ChallengeListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
-    <div className="flex gap-3 overflow-x-hidden sm:flex-col">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="w-[82%] shrink-0 sm:w-full sm:shrink">
-          <Card>
-            <CardContent className="flex flex-col gap-2 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-5 w-16 rounded-full" />
-              </div>
-              <Skeleton className="h-4 w-56" />
-              <Skeleton className="h-3 w-32" />
-            </CardContent>
-          </Card>
+    <div className="flex flex-col gap-3" aria-hidden="true">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex flex-col gap-2 rounded-2xl border border-line bg-card p-5">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-3 w-56" />
         </div>
       ))}
     </div>

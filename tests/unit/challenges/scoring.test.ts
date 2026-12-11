@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { ChallengeMember } from "@/types";
 import {
   challengeScoring,
+  challengeTypeLabel,
   challengeStatus,
   formatScore,
   formatTotal,
@@ -314,5 +315,20 @@ describe("sortByRecency", () => {
     const original = [...input];
     sortByRecency(input);
     expect(input).toEqual(original);
+  });
+});
+
+describe("challengeTypeLabel", () => {
+  it("labels each type without zone numbers", () => {
+    expect(challengeTypeLabel({ scoring: "zone" } as never)).toBe("Zone points");
+    expect(
+      challengeTypeLabel({ scoring: "goal", sportType: "Run", goal: { value: 100, unit: "distance_km" } } as never)
+    ).toBe("Run · 100 km");
+    expect(
+      challengeTypeLabel({
+        scoring: "variety",
+        varietyConfig: { kinds: [{ id: "a", label: "A", maxCount: 1 }, { id: "b", label: "B", maxCount: 1 }] },
+      } as never)
+    ).toBe("Variety · 2 sports");
   });
 });
