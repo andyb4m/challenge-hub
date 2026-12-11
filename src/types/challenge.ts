@@ -36,7 +36,7 @@ export type ChallengeScoring = "goal" | "zone" | "variety";
  */
 export interface VarietyKindConfig {
   id: string;
-  /** display label, emoji included (e.g. "🧗 Climbing") */
+  /** display label, shown as typed (e.g. "Climbing") */
   label: string;
   /** how many activities of this kind count toward the score */
   maxCount: number;

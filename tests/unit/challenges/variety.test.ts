@@ -20,6 +20,11 @@ describe("default catalog", () => {
     expect(kinds).toHaveLength(VARIETY_KINDS.length);
     expect(kinds.every((k) => k.maxCount === 1)).toBe(true);
   });
+
+  it("uses plain-text labels (no emoji in copy we write)", () => {
+    const withEmoji = VARIETY_KINDS.filter((k) => /\p{Extended_Pictographic}/u.test(k.label));
+    expect(withEmoji).toEqual([]);
+  });
 });
 
 describe("varietyKinds", () => {

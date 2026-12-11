@@ -10,6 +10,7 @@ import {
   type JoinEligibility,
 } from "@/lib/challenges/invite";
 import { challengeSummary, localToday } from "@/lib/challenges/scoring";
+import { formatDateRange } from "@/lib/format";
 import type { Challenge } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,8 +71,8 @@ export function JoinContent({ token }: { token: string }) {
       <CardHeader>
         <CardTitle>You&apos;re invited: {challenge.name}</CardTitle>
         <CardDescription>
-          {challengeSummary(challenge)} · {challenge.startDate} →{" "}
-          {challenge.endDate}
+          {challengeSummary(challenge)} ·{" "}
+          {formatDateRange(challenge.startDate, challenge.endDate)}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -80,7 +81,7 @@ export function JoinContent({ token }: { token: string }) {
         )}
         <p className="text-sm text-muted">
           {challenge.memberCount}{" "}
-          {challenge.memberCount === 1 ? "member" : "members"} so far.
+          {challenge.memberCount === 1 ? "member" : "members"} so far
         </p>
 
         {eligibility.canJoin ? (
@@ -97,11 +98,11 @@ export function JoinContent({ token }: { token: string }) {
             className="self-start"
             onClick={() => router.push(`/challenges/${challenge.id}`)}
           >
-            You&apos;re already in — open it
+            You&apos;re in. Open challenge
           </Button>
         ) : (
           <p className="text-sm font-medium text-muted">
-            This challenge has already ended.
+            This challenge has ended
           </p>
         )}
 

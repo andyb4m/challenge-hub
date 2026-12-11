@@ -39,7 +39,7 @@ export async function generateMetadata({
 export default function JoinPage({ params }: { params: { token: string } }) {
   return (
     <RequireAuth>
-      <main className="flex min-h-[70vh] items-center justify-center p-4">
+      <main className="flex min-h-[70vh] items-center justify-center px-5 py-8">
         <JoinContent token={params.token} />
       </main>
     </RequireAuth>

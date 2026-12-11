@@ -38,27 +38,23 @@ import { cn } from "@/lib/utils";
 
 const SCORING_OPTIONS: {
   value: ChallengeScoring;
-  emoji: string;
   label: string;
   blurb: string;
 }[] = [
   {
     value: "goal",
-    emoji: "🎯",
     label: "Goal",
-    blurb: "One sport, race to a target — km, minutes or activity count",
+    blurb: "One sport, race to a target in km, minutes or activities",
   },
   {
     value: "zone",
-    emoji: "❤️‍🔥",
     label: "Zone points",
-    blurb: "HR-zone minutes earn points; smart 80/20 training gets a bonus",
+    blurb: "Heart-rate zone minutes earn points, with a bonus for mostly easy training",
   },
   {
     value: "variety",
-    emoji: "🌈",
     label: "Variety",
-    blurb: "Most different sports wins — you decide the list and how often each counts",
+    blurb: "Most different sports wins. You set the list and how often each counts",
   },
 ];
 
@@ -123,8 +119,8 @@ export function ChallengeForm() {
       <CardHeader>
         <CardTitle>New challenge</CardTitle>
         <CardDescription>
-          Pick a format, set the time window — then share the invite link
-          with your friends.
+          Pick a format and dates, then share the invite link with your
+          friends.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -143,14 +139,14 @@ export function ChallengeForm() {
                   onClick={() => setScoring(option.value)}
                   aria-pressed={scoring === option.value}
                   className={cn(
-                    "flex flex-col items-start gap-1 rounded-lg border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                    "flex min-h-11 flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none",
                     scoring === option.value
-                      ? "border-primary bg-primary/10"
+                      ? "border-muted bg-raised"
                       : "border-line bg-background-secondary hover:border-line-light"
                   )}
                 >
                   <span className="text-sm font-semibold text-foreground">
-                    <span aria-hidden="true">{option.emoji}</span> {option.label}
+                    {option.label}
                   </span>
                   <span className="text-xs text-muted">{option.blurb}</span>
                 </button>
@@ -238,29 +234,22 @@ export function ChallengeForm() {
 
           {scoring === "zone" && (
             <>
-              <div className="rounded-md border border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
-                <p className="font-semibold">How zone scoring works</p>
-                <p className="mt-1 text-info/90">
-                  Heart-rate zone minutes and flat-point workout types earn
-                  points; keeping training mostly low-intensity within a
-                  target range earns a bonus ⭐. Sensible defaults are
-                  pre-filled below — customize them if you want.
-                </p>
-              </div>
+              <p className="text-sm text-muted">
+                Heart-rate zone minutes and flat-point workouts earn points.
+                Keeping most training at low intensity earns a bonus. The
+                defaults below are a good start; change them if you like.
+              </p>
               <ZoneConfigEditor config={zoneConfig} onChange={setZoneConfig} />
             </>
           )}
 
           {scoring === "variety" && (
             <>
-              <div className="rounded-md border border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
-                <p className="font-semibold">How variety scoring works</p>
-                <p className="mt-1 text-info/90">
-                  Whoever collects the most activities from the list wins.
-                  Each kind counts up to ×N times — set that per activity
-                  below. You can edit the list later too.
-                </p>
-              </div>
+              <p className="text-sm text-muted">
+                Whoever collects the most activities from the list wins. Each
+                one counts up to its limit, set per activity below. You can
+                edit the list later.
+              </p>
               <VarietyKindsEditor kinds={varietyKinds} onChange={setVarietyKinds} />
             </>
           )}

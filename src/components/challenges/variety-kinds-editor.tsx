@@ -117,7 +117,6 @@ export function VarietyKindsEditor({
           type="button"
           variant="outline"
           size="sm"
-          className="h-9"
           onClick={addKind}
           disabled={!newLabel.trim()}
         >

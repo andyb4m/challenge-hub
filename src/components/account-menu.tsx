@@ -44,7 +44,8 @@ export function AccountMenu({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label="Account menu"
+        className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {photoURL ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -55,7 +56,7 @@ export function AccountMenu({
             className="h-8 w-8 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-line text-xs font-medium text-muted">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-xs font-medium text-muted">
             {displayName.charAt(0).toUpperCase()}
           </span>
         )}
@@ -64,7 +65,7 @@ export function AccountMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-10 z-20 w-48 overflow-hidden rounded-xl border border-line bg-card shadow-card"
+          className="absolute right-0 top-12 z-20 w-48 overflow-hidden rounded-xl border border-line bg-card shadow-card"
         >
           <div className="border-b border-line px-4 py-3 text-sm font-medium text-foreground">
             {displayName}
@@ -73,7 +74,7 @@ export function AccountMenu({
             href="/challenges"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2.5 text-sm text-muted hover:bg-white/5 hover:text-foreground"
+            className="flex min-h-11 items-center px-4 text-sm text-muted hover:bg-raised hover:text-foreground"
           >
             Challenges
           </Link>
@@ -81,7 +82,7 @@ export function AccountMenu({
             href="/profile"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2.5 text-sm text-muted hover:bg-white/5 hover:text-foreground"
+            className="flex min-h-11 items-center px-4 text-sm text-muted hover:bg-raised hover:text-foreground"
           >
             Profile
           </Link>
@@ -92,7 +93,7 @@ export function AccountMenu({
               setOpen(false);
               onSignOut();
             }}
-            className="block w-full px-4 py-2.5 text-left text-sm text-muted hover:bg-white/5 hover:text-foreground"
+            className="flex min-h-11 w-full items-center px-4 text-left text-sm text-muted hover:bg-raised hover:text-foreground"
           >
             Sign out
           </button>

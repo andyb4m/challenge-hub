@@ -65,12 +65,12 @@ function RegisterForm() {
   }
 
   return (
-    <main className="flex min-h-[80vh] items-center justify-center p-4">
+    <main className="flex min-h-[80vh] items-center justify-center px-5 py-8">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Create your account</CardTitle>
           <CardDescription>
-            Join your friends in fitness challenges.
+            Join challenges through your friends&apos; invite links
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -132,7 +132,7 @@ function RegisterForm() {
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-line" />
-            <span className="text-xs uppercase text-faint">or</span>
+            <span className="text-xs text-faint">or</span>
             <div className="h-px flex-1 bg-line" />
           </div>
 
