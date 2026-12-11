@@ -11,6 +11,7 @@ import { firstError } from "@/lib/auth/validation";
 import { localToday } from "@/lib/challenges/scoring";
 import { kindCountFor, varietyKinds } from "@/lib/challenges/variety";
 import { Button } from "@/components/ui/button";
+import { formatDateRange } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -50,7 +51,7 @@ export function VarietyLogForm({
     }
     if (!isDateInChallengeWindow(date, challenge)) {
       setError(
-        `The date must be between ${challenge.startDate} and ${challenge.endDate}.`
+        `The date must be within ${formatDateRange(challenge.startDate, challenge.endDate)}.`
       );
       return;
     }
@@ -73,7 +74,7 @@ export function VarietyLogForm({
   if (!open) {
     return (
       <Button onClick={() => setOpen(true)} className="self-start">
-        Log activity <span aria-hidden="true">🌈</span>
+        Log activity
       </Button>
     );
   }
@@ -100,20 +101,20 @@ export function VarietyLogForm({
                     {kind.maxCount > 1 || c > 0
                       ? ` (${Math.min(c, kind.maxCount)}/${kind.maxCount})`
                       : ""}
-                    {c >= kind.maxCount ? " ✓" : ""}
+                    {c >= kind.maxCount ? " · done" : ""}
                   </option>
                 );
               })}
             </Select>
             {selected && maxed && (
-              <p className="text-xs text-warning">
-                Already fully counted ({selected.maxCount}×) — logging it
+              <p className="text-xs text-muted">
+                Already fully counted ({selected.maxCount}×). Logging it
                 again won&apos;t add to your score.
               </p>
             )}
             {selected && !maxed && selected.maxCount > 1 && (
               <p className="text-xs text-muted">
-                Counted {count}/{selected.maxCount} so far.
+                Counted {count}/{selected.maxCount} so far
               </p>
             )}
           </div>
@@ -142,9 +143,7 @@ export function VarietyLogForm({
               {submitting ? (
                 "Saving…"
               ) : (
-                <>
-                  Count it! <span aria-hidden="true">🌈</span>
-                </>
+                "Save activity"
               )}
             </Button>
             <Button

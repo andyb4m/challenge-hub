@@ -22,7 +22,7 @@ export function ZoneConfigEditor({
         <Label>Zone rules</Label>
         <button
           type="button"
-          className="rounded text-xs text-muted underline hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-11 items-center rounded px-1 text-xs text-muted underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => onChange(DEFAULT_ZONE_CONFIG)}
         >
           Reset to defaults
@@ -45,7 +45,7 @@ export function ZoneConfigEditor({
                 step="0.1"
                 min="0"
                 max="5"
-                className="h-8 text-sm"
+                className="text-sm"
                 value={config.multipliers[zone]}
                 onChange={(e) =>
                   onChange({
@@ -77,7 +77,7 @@ export function ZoneConfigEditor({
               step="1"
               min="0"
               max="500"
-              className="h-8 text-sm"
+              className="text-sm"
               value={config.othersPoints.thirtyMin}
               onChange={(e) =>
                 onChange({
@@ -100,7 +100,7 @@ export function ZoneConfigEditor({
               step="1"
               min="0"
               max="500"
-              className="h-8 text-sm"
+              className="text-sm"
               value={config.othersPoints.sixtyMin}
               onChange={(e) =>
                 onChange({
@@ -130,7 +130,7 @@ export function ZoneConfigEditor({
             step="1"
             min="0"
             max="500"
-            className="h-8 w-24 text-sm"
+            className="w-24 text-sm"
             value={config.recoveryPoints}
             onChange={(e) =>
               onChange({ ...config, recoveryPoints: Number(e.target.value) })
@@ -151,7 +151,7 @@ export function ZoneConfigEditor({
             step="1"
             min="0"
             max="100"
-            className="h-8 w-16 text-sm"
+            className="w-16 text-sm"
             value={Math.round(config.bonus.low * 100)}
             onChange={(e) =>
               onChange({
@@ -167,7 +167,7 @@ export function ZoneConfigEditor({
             step="1"
             min="0"
             max="100"
-            className="h-8 w-16 text-sm"
+            className="w-16 text-sm"
             value={Math.round(config.bonus.high * 100)}
             onChange={(e) =>
               onChange({
@@ -186,7 +186,7 @@ export function ZoneConfigEditor({
             step="0.05"
             min="1"
             max="3"
-            className="h-8 w-20 text-sm"
+            className="w-20 text-sm"
             value={config.bonus.multiplier}
             onChange={(e) =>
               onChange({

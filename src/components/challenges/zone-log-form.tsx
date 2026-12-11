@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { formatDateRange } from "@/lib/format";
 
 // Error codes from /api/zones/parse-screenshot (via parseZoneScreenshot)
 const SCAN_ERROR_MESSAGES: Record<string, string> = {
@@ -44,10 +45,10 @@ const SCAN_ERROR_MESSAGES: Record<string, string> = {
 const SCAN_ERROR_FALLBACK =
   "Could not read that screenshot. Please try again or enter it manually.";
 
-const KIND_PILLS: { value: ZoneActivityKind; emoji: string; label: string }[] = [
-  { value: "zone-training", emoji: "🏃", label: "Zone training" },
-  { value: "others", emoji: "🏋️", label: "Other workout" },
-  { value: "recovery", emoji: "🧘", label: "Recovery" },
+const KIND_PILLS: { value: ZoneActivityKind; label: string }[] = [
+  { value: "zone-training", label: "Zone training" },
+  { value: "others", label: "Other workout" },
+  { value: "recovery", label: "Recovery" },
 ];
 
 const ZONE_FIELDS = ["z2", "z3", "z4", "z5"] as const;
@@ -204,7 +205,7 @@ export function ZoneLogForm({
     }
     if (!isDateInChallengeWindow(input.date, challenge)) {
       setError(
-        `The date must be between ${challenge.startDate} and ${challenge.endDate}.`
+        `The date must be within ${formatDateRange(challenge.startDate, challenge.endDate)}.`
       );
       return;
     }
@@ -213,12 +214,12 @@ export function ZoneLogForm({
       recoveryUsedInWeek(activities, uid, input.date)
     ) {
       setError(
-        "Recovery already logged this week — max one per calendar week. 🧘"
+        "Recovery is already logged this week. It counts once per calendar week."
       );
       return;
     }
     if (input.kind === "others" && othersUsedInDay(activities, uid, input.date)) {
-      setError("Others already logged that day — max one per calendar day. 🏋️");
+      setError("Another workout is already logged that day. It counts once per day.");
       return;
     }
 
@@ -237,7 +238,7 @@ export function ZoneLogForm({
   if (!open) {
     return (
       <Button onClick={() => setOpen(true)} className="self-start">
-        Log activity <span aria-hidden="true">🔥</span>
+        Log activity
       </Button>
     );
   }
@@ -261,15 +262,12 @@ export function ZoneLogForm({
                 onClick={() => setKind(pill.value)}
                 aria-pressed={kind === pill.value}
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-lg border-2 px-2 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                  "flex min-h-11 items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                   kind === pill.value
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "border-line bg-background-secondary text-muted hover:border-line-light"
+                    ? "border-muted bg-raised text-foreground"
+                    : "border-line bg-background-secondary text-muted hover:border-line-light hover:text-foreground"
                 )}
               >
-                <span className="text-xl" aria-hidden="true">
-                  {pill.emoji}
-                </span>
                 {pill.label}
               </button>
             ))}
@@ -302,7 +300,7 @@ export function ZoneLogForm({
                   "Reading screenshot…"
                 ) : (
                   <>
-                    Scan screenshot <span aria-hidden="true">📸</span>
+                    Scan screenshot
                   </>
                 )}
               </Button>
@@ -398,10 +396,10 @@ export function ZoneLogForm({
                     onClick={() => setTier(t)}
                     aria-pressed={tier === t}
                     className={cn(
-                      "rounded-lg border-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                      "min-h-11 rounded-xl border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                       tier === t
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-line bg-background-secondary text-muted hover:border-line-light"
+                        ? "border-muted bg-raised text-foreground"
+                        : "border-line bg-background-secondary text-muted hover:border-line-light hover:text-foreground"
                     )}
                   >
                     ≥{t} min ·{" "}
@@ -417,14 +415,14 @@ export function ZoneLogForm({
 
           {kind === "recovery" && (
             <p className="text-sm text-muted">
-              Yoga, stretching, sauna… {config.recoveryPoints} pts — max once
-              per calendar week, and it counts toward your low-intensity
-              ratio.
+              Yoga, stretching, sauna: {config.recoveryPoints} pts, once per
+              calendar week. Counts toward your low-intensity share.
             </p>
           )}
 
-          <p className="text-sm font-semibold text-primary-light">
-            This entry earns {previewPoints.toLocaleString()} points
+          <p className="text-sm text-muted">
+            This entry earns{" "}
+            <span className="font-semibold text-foreground">{previewPoints.toLocaleString()} points</span>
           </p>
 
           {error && (
@@ -438,9 +436,7 @@ export function ZoneLogForm({
               {submitting ? (
                 "Saving…"
               ) : (
-                <>
-                  Submit and get fit! <span aria-hidden="true">🔥</span>
-                </>
+                "Save activity"
               )}
             </Button>
             <Button

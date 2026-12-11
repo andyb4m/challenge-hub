@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { CheckIcon } from "@/components/ui/icons";
 
 /** The signed-in member's collection: counted chips lit, rest dimmed. */
 export function VarietyCollection({
@@ -34,9 +35,7 @@ export function VarietyCollection({
         <CardTitle>
           Your collection · {score}/{max}
         </CardTitle>
-        <CardDescription>
-          Every activity you log lights up — collect them all!
-        </CardDescription>
+        <CardDescription>Each sport you log lights up here</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap gap-2">
@@ -47,11 +46,11 @@ export function VarietyCollection({
               <span
                 key={kind.id}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
                   full
-                    ? "border-success/50 bg-success/10 text-foreground"
+                    ? "border-muted bg-raised text-foreground"
                     : counted > 0
-                      ? "border-primary/50 bg-primary/10 text-foreground"
+                      ? "border-line-light bg-raised text-foreground"
                       : "border-line bg-background-secondary text-faint"
                 )}
               >
@@ -59,7 +58,7 @@ export function VarietyCollection({
                 {kind.maxCount > 1 && ` ${counted}/${kind.maxCount}`}
                 {full && (
                   <>
-                    <span aria-hidden="true"> ✓</span>
+                    <CheckIcon className="h-3.5 w-3.5 text-teal" />
                     <span className="sr-only">, complete</span>
                   </>
                 )}

@@ -28,16 +28,16 @@ export function VarietyManageCard({ challenge }: { challenge: Challenge }) {
 
   if (!open) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center self-start rounded text-sm text-muted underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={() => {
           setKinds(varietyKinds(challenge)); // re-sync with the live doc
           setOpen(true);
         }}
       >
         Edit activities
-      </Button>
+      </button>
     );
   }
 
