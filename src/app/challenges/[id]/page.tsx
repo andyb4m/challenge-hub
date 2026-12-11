@@ -103,9 +103,6 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
             currentUid={user.uid}
             bonusMultiplier={(challenge.zoneConfig ?? DEFAULT_ZONE_CONFIG).bonus.multiplier}
           />
-          {challenge.createdBy === user.uid && (
-            <ZoneManageCard challenge={challenge} />
-          )}
         </>
       )}
 
@@ -117,9 +114,6 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
               <VarietyCollection challenge={challenge} member={me} />
             ) : null;
           })()}
-          {challenge.createdBy === user.uid && (
-            <VarietyManageCard challenge={challenge} />
-          )}
         </>
       )}
 
@@ -129,8 +123,13 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
         currentUid={user.uid}
       />
 
+      {/* Creator tools last, quietly: rule editing as a text link, then delete */}
       {challenge.createdBy === user.uid && (
-        <DeleteChallengeCard challengeId={challenge.id} />
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          {challengeScoring(challenge) === "zone" && <ZoneManageCard challenge={challenge} />}
+          {challengeScoring(challenge) === "variety" && <VarietyManageCard challenge={challenge} />}
+          <DeleteChallengeCard challengeId={challenge.id} />
+        </div>
       )}
     </main>
   );

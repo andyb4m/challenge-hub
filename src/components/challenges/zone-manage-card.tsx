@@ -28,16 +28,16 @@ export function ZoneManageCard({ challenge }: { challenge: Challenge }) {
 
   if (!open) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center self-start rounded text-sm text-muted underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={() => {
           setConfig(challenge.zoneConfig ?? DEFAULT_ZONE_CONFIG); // re-sync with the live doc
           setOpen(true);
         }}
       >
         Edit zone rules
-      </Button>
+      </button>
     );
   }
 
@@ -68,7 +68,7 @@ export function ZoneManageCard({ challenge }: { challenge: Challenge }) {
         <CardTitle>Edit zone rules</CardTitle>
         <CardDescription>
           Multiplier, Others, and Recovery changes only apply to activities
-          logged after you save — already-logged entries keep their points.
+          logged after you save. Already-logged entries keep their points.
           The bonus band and multiplier apply live, so changing those
           updates everyone&apos;s final score right away.
         </CardDescription>

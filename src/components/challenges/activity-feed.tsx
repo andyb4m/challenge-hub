@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { StravaBadge } from "@/components/strava-badge";
+import { formatDayShort, formatZoneTime } from "@/lib/format";
+import { PersonIcon, SortIcon, TrashIcon } from "@/components/ui/icons";
 
 type SortKey = "date" | "points" | "distance";
 const SORT_LABELS: Record<SortKey, string> = {
@@ -22,11 +24,12 @@ const SORT_LABELS: Record<SortKey, string> = {
 
 const PAGE_SIZE = 10;
 
+// Non-breaking spaces keep each value ("1 h 35 min", "Z4 3 min") on one
+// line; the metrics line wraps only between values.
+const keep = (text: string) => text.replace(/ /g, "\u00a0");
+
 function formatMinutes(seconds: number): string {
-  const minutes = Math.round(seconds / 60);
-  return minutes >= 60
-    ? `${Math.floor(minutes / 60)}h ${minutes % 60}m`
-    : `${minutes}m`;
+  return keep(formatZoneTime(seconds / 60));
 }
 
 /** The metrics line under the name/date — points render separately (bold), so they're excluded here. */
@@ -35,7 +38,7 @@ function formatActivityMetrics(activity: Activity): string | null {
     if (activity.zones) {
       const zoneBits = (["z2", "z3", "z4", "z5"] as const)
         .filter((z) => activity.zones![z] > 0)
-        .map((z) => `${z}: ${Math.round(activity.zones![z])}m`);
+        .map((z) => keep(`${z.toUpperCase()} ${formatZoneTime(activity.zones![z])}`));
       if (zoneBits.length > 0) {
         // Total duration alongside the breakdown, not instead of it.
         return [formatMinutes(activity.movingTime), ...zoneBits].join(" · ");
@@ -214,16 +217,13 @@ export function ActivityFeed({
               <Button
                 variant="ghost"
                 size="icon"
-                className={cn(
-                  "h-8 w-8 rounded-full",
-                  mineOnly && "bg-primary/10 text-primary-light"
-                )}
+                className={cn(mineOnly && "bg-raised text-foreground")}
                 onClick={() => setMineOnly((v) => !v)}
                 aria-pressed={mineOnly}
                 aria-label="Only my activities"
                 title="Only my activities"
               >
-                <PersonIcon className="h-4 w-4" />
+                <PersonIcon className="h-[18px] w-[18px]" />
               </Button>
             )}
             {sortOptions.length > 1 && (
@@ -232,14 +232,13 @@ export function ActivityFeed({
                   ref={sortTriggerRef}
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full"
                   onClick={() => setSortMenuOpen((v) => !v)}
                   aria-haspopup="menu"
                   aria-expanded={sortMenuOpen}
                   aria-label={`Sort by ${SORT_LABELS[sortBy]}`}
                   title={`Sort by ${SORT_LABELS[sortBy]}`}
                 >
-                  <SortIcon className="h-4 w-4" />
+                  <SortIcon className="h-[18px] w-[18px]" />
                 </Button>
                 {sortMenuOpen && (
                   <div
@@ -283,7 +282,7 @@ export function ActivityFeed({
       <CardContent>
         {activities.length === 0 ? (
           <p className="text-sm text-muted">
-            Nothing logged yet — be the first!
+            Nothing logged yet
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -299,7 +298,7 @@ export function ActivityFeed({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="truncate text-sm font-medium text-foreground">
+                        <p className="min-w-0 break-words text-sm font-medium text-foreground">
                           {activity.source === "strava" && activity.stravaActivityId ? (
                             <a
                               href={`https://www.strava.com/activities/${activity.stravaActivityId}`}
@@ -319,25 +318,25 @@ export function ActivityFeed({
                         )}
                       </div>
                       {points !== null && (
-                        <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-foreground">
+                        <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-foreground">
                           {points.toLocaleString()} pts
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-muted">
                       {nameByUid.get(activity.uid) ?? "Former member"} ·{" "}
-                      {activity.startDate.slice(0, 10)}
+                      {formatDayShort(activity.startDate)}
                     </p>
                     {metrics && (
                       <p className="mt-0.5 text-xs text-faint">{metrics}</p>
                     )}
                   </div>
-                  <div className="flex w-8 shrink-0 items-center justify-center">
+                  <div className="-mr-2 flex w-11 shrink-0 items-center justify-center">
                     {activity.uid === currentUid && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full text-error hover:bg-error/10"
+                        className="text-faint hover:bg-error/10 hover:text-error"
                         onClick={() => {
                           setDeleteError(null);
                           setConfirmingId(activity.id);
@@ -346,7 +345,7 @@ export function ActivityFeed({
                         aria-label="Remove activity"
                         title="Remove activity"
                       >
-                        <TrashIcon className="h-4 w-4" />
+                        <TrashIcon className="h-[18px] w-[18px]" />
                       </Button>
                     )}
                   </div>
@@ -403,61 +402,5 @@ export function ActivityFeed({
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function PersonIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20c0-3.5 3.5-6 8-6s8 2.5 8 6" />
-    </svg>
-  );
-}
-
-function SortIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M7 4v16M7 4l-3 3M7 4l3 3" />
-      <path d="M17 20V4M17 20l-3-3M17 20l3-3" />
-    </svg>
-  );
-}
-
-function TrashIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M3 6h18" />
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-      <path d="M10 11v6M14 11v6" />
-    </svg>
   );
 }

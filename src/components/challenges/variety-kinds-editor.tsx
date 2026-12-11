@@ -5,6 +5,7 @@ import type { VarietyKindConfig } from "@/types";
 import { defaultVarietyKinds, makeKindId } from "@/lib/challenges/variety";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CloseIcon } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 
 /**
@@ -48,19 +49,19 @@ export function VarietyKindsEditor({
         <Label>Activities ({kinds.length})</Label>
         <button
           type="button"
-          className="text-xs text-muted underline hover:text-foreground"
+          className="inline-flex min-h-11 items-center rounded px-1 text-xs text-muted underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => onChange(defaultVarietyKinds())}
         >
           Reset to default list
         </button>
       </div>
 
-      <div className="flex max-h-72 flex-col gap-1.5 overflow-y-auto rounded-md border border-line bg-background-secondary/50 p-2">
+      <div className="flex max-h-72 flex-col gap-1.5 overflow-y-auto rounded-xl border border-line bg-background-secondary p-2">
         {kinds.map((kind) => (
           <div key={kind.id} className="flex items-center gap-2">
             <Input
               aria-label={`Name for ${kind.label}`}
-              className="h-8 flex-1 text-sm"
+              className="flex-1 text-sm"
               value={kind.label}
               onChange={(e) => updateKind(kind.id, { label: e.target.value })}
             />
@@ -72,7 +73,7 @@ export function VarietyKindsEditor({
                 min="1"
                 max="99"
                 step="1"
-                className="h-8 w-14 text-center text-sm"
+                className="w-14 text-center text-sm"
                 value={kind.maxCount}
                 onChange={(e) =>
                   updateKind(kind.id, {
@@ -84,16 +85,16 @@ export function VarietyKindsEditor({
             <button
               type="button"
               aria-label={`Remove ${kind.label}`}
-              className="rounded px-1.5 py-1 text-sm text-muted hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-faint transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               onClick={() => removeKind(kind.id)}
             >
-              ✕
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
         ))}
         {kinds.length === 0 && (
           <p className="p-2 text-sm text-muted">
-            No activities yet — add some below or reset to the default list.
+            No activities yet. Add some below, or reset to the default list.
           </p>
         )}
       </div>
@@ -101,8 +102,8 @@ export function VarietyKindsEditor({
       <div className="flex gap-2">
         <Input
           aria-label="New activity name"
-          placeholder="Add an activity… (e.g. 🏇 Horse riding)"
-          className="h-9 text-sm"
+          placeholder="Add an activity, e.g. Horse riding"
+          className="text-sm"
           value={newLabel}
           onChange={(e) => setNewLabel(e.target.value)}
           onKeyDown={(e) => {

@@ -10,6 +10,7 @@ import {
 import { firstError } from "@/lib/auth/validation";
 import { localToday } from "@/lib/challenges/scoring";
 import { Button } from "@/components/ui/button";
+import { formatDateRange } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,7 +55,7 @@ export function LogActivityForm({
     }
     if (!isDateInChallengeWindow(input.date, challenge)) {
       setError(
-        `The date must be between ${challenge.startDate} and ${challenge.endDate}.`
+        `The date must be within ${formatDateRange(challenge.startDate, challenge.endDate)}.`
       );
       return;
     }

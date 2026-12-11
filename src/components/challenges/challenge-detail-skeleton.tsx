@@ -1,25 +1,28 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Shape-matched to ChallengeHeader + Leaderboard rows. */
 export function ChallengeDetailSkeleton() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
-      <div className="flex flex-col gap-2">
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6" aria-hidden="true">
+      <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-6 w-56" />
         <Skeleton className="h-4 w-72" />
       </div>
       <Card>
         <CardHeader>
-          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-5 w-28" />
+          <Skeleton className="h-4 w-64" />
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
-              <div className="flex flex-1 flex-col gap-1.5">
+            <div key={i} className="flex gap-3">
+              <Skeleton className="h-4 w-4 shrink-0" />
+              <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-4 w-1/3" />
-                <Skeleton className="h-2 w-full rounded-full" />
+                <Skeleton className="h-1 w-full rounded-full" />
+                <Skeleton className="h-3 w-1/2" />
               </div>
             </div>
           ))}

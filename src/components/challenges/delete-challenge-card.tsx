@@ -37,7 +37,7 @@ export function DeleteChallengeCard({ challengeId }: { challengeId: string }) {
   return (
     <Card className="border border-error/30">
       <CardHeader>
-        <CardTitle className="text-error">Delete challenge</CardTitle>
+        <CardTitle>Delete challenge</CardTitle>
         <CardDescription>
           Permanently deletes this challenge for everyone, including every
           member&apos;s logged activities. This can&apos;t be undone.
@@ -69,9 +69,9 @@ export function DeleteChallengeCard({ challengeId }: { challengeId: string }) {
           </>
         ) : (
           <Button
-            variant="destructive"
+            variant="outline"
             onClick={() => setConfirming(true)}
-            className="self-start"
+            className="self-start border-error/40 text-error hover:bg-error/10"
           >
             Delete challenge
           </Button>
