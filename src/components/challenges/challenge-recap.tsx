@@ -23,7 +23,7 @@ interface RecapProps {
 }
 
 /**
- * "See the recap" button for an ended challenge. Also opens the recap by
+ * "See recap" button for an ended challenge. Also opens the recap by
  * itself the first time someone visits the ended challenge on this
  * device (remembered in localStorage; if storage is unavailable it just
  * doesn't auto-open), and whenever the URL ends in #recap (the home
@@ -54,8 +54,8 @@ export function ChallengeRecapLauncher(props: RecapProps) {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        See the recap
+      <Button onClick={() => setOpen(true)} className="shrink-0">
+        See recap
       </Button>
       {open && <ChallengeRecap {...props} onClose={() => setOpen(false)} />}
     </>

@@ -191,7 +191,7 @@ export function challengeSummary(
         challenge.goal ? formatGoal(challenge.goal) : "—"
       }`;
     case "zone":
-      return "Points challenge · HR zones, workouts & recovery + 80/20 bonus";
+      return "Points challenge · HR zones, workouts and recovery, plus a low-intensity bonus";
     case "variety":
       return `Variety challenge · most different sports (${varietyKinds(challenge).length} kinds)`;
   }
