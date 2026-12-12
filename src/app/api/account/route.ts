@@ -43,10 +43,17 @@ export async function DELETE(request: Request) {
   for (const challengeId of challengeIds) {
     const batch = db.batch();
 
-    batch.delete(db.doc(`${COLLECTIONS.members(challengeId)}/${uid}`));
-    batch.update(db.collection(COLLECTIONS.challenges).doc(challengeId), {
-      memberCount: FieldValue.increment(-1),
-    });
+    // challengeIds is client-writable, so only decrement memberCount where
+    // the user really is a member; otherwise anyone could lower the count
+    // of a challenge they never joined by listing its id and deleting.
+    const memberRef = db.doc(`${COLLECTIONS.members(challengeId)}/${uid}`);
+    const memberSnap = await memberRef.get();
+    if (memberSnap.exists) {
+      batch.delete(memberRef);
+      batch.update(db.collection(COLLECTIONS.challenges).doc(challengeId), {
+        memberCount: FieldValue.increment(-1),
+      });
+    }
 
     const activities = await db
       .collection(COLLECTIONS.activities(challengeId))

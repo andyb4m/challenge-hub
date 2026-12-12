@@ -23,6 +23,7 @@ describe("GET /api/invite/[token]", () => {
   it("returns the challenge when the token matches", async () => {
     mockGet.mockResolvedValue({
       empty: false,
+      size: 1,
       docs: [
         {
           id: "c1",
@@ -45,12 +46,30 @@ describe("GET /api/invite/[token]", () => {
   });
 
   it("returns 404 when no challenge matches the token", async () => {
-    mockGet.mockResolvedValue({ empty: true, docs: [] });
+    mockGet.mockResolvedValue({ empty: true, size: 0, docs: [] });
 
     const res = await GET(new Request("http://localhost/api/invite/nope"), {
       params: { token: "nope" },
     });
 
     expect(res.status).toBe(404);
+  });
+
+  it("returns 404 when two challenges share the token (a copied token can break a link, never hijack it)", async () => {
+    mockGet.mockResolvedValue({
+      empty: false,
+      size: 2,
+      docs: [
+        { id: "0", data: () => ({ name: "Copy", inviteToken: "abc123" }) },
+        { id: "c1", data: () => ({ name: "Summer Run", inviteToken: "abc123" }) },
+      ],
+    });
+
+    const res = await GET(new Request("http://localhost/api/invite/abc123"), {
+      params: { token: "abc123" },
+    });
+
+    expect(res.status).toBe(404);
+    expect(mockLimit).toHaveBeenCalledWith(2);
   });
 });

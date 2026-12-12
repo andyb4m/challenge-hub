@@ -23,7 +23,7 @@ import {
 
 export function JoinContent({ token }: { token: string }) {
   const router = useRouter();
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -54,16 +54,26 @@ export function JoinContent({ token }: { token: string }) {
   );
 
   async function handleJoin() {
-    if (!challenge || !profile) return;
+    if (!challenge || !user) return;
     setJoining(true);
     setError(null);
     try {
-      await joinChallenge(challenge, profile);
-      router.push(`/challenges/${challenge.id}`);
+      const result = await joinChallenge(token, await user.getIdToken());
+      if (result.ok) {
+        router.push(`/challenges/${result.challengeId}`);
+        return;
+      }
+      setError(
+        result.reason === "ended"
+          ? "This challenge has ended"
+          : result.reason === "not-found"
+            ? "This invite link isn't valid any more"
+            : "Could not join the challenge. Please try again."
+      );
     } catch {
       setError("Could not join the challenge. Please try again.");
-      setJoining(false);
     }
+    setJoining(false);
   }
 
   return (
