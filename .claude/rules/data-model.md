@@ -46,7 +46,7 @@ Creator-editable catalog `Challenge.varietyConfig.kinds: {id, label, maxCount}[]
 
 All writes are atomic:
 - create challenge = challenge + member + `user.challengeIds` in one batch
-- join = member + `challengeIds` + `memberCount` increment
+- join = member + `challengeIds` + `memberCount` increment, in a server transaction (`POST /api/invite/[token]/join`), never client-side
 - manual activity log/delete = activity doc + member total increments
 - Strava sync (`reconcileGoalActivity` / `reconcileZoneActivity` in `src/lib/strava/sync.ts`) uses `db.runTransaction`, not a batch — the read-then-batch version was a confirmed, fixed race condition.
 
@@ -64,9 +64,11 @@ One dispatcher in `scoring.ts` (`memberScore` / `rankMembersForChallenge` / `mem
 
 Reads on `challenges/{id}` and its `members` / `activities` subcollections require `isChallengeMember()` (an `exists()` check on the caller's own member doc). No top-level `list` on `challenges`. Non-members preview an invite via `/api/invite/[token]` (Admin SDK), not a client query.
 
+**Membership is server-granted.** A client can't create a member doc, except the creator's own in the challenge-creating batch (`!exists()` before + `getAfter().createdBy` after). Joining goes through `POST /api/invite/[token]/join`, which checks the invite token and the end date (`hasEndedEverywhere`, lenient by one day for time zones behind UTC). So knowing a challenge id is not enough to join. Challenge updates are creator-only, activity creates require membership, and member docs are never client-deleted. Members still update their own totals (manual logging): an accepted trust level for a friends app.
+
 ## Admin-SDK routes bypass rules on purpose
 
-`/api/invite/[token]`, `/api/account` (DELETE), `/api/strava/{connect,callback,webhook}`, `/api/admin/**`. Where auth is required, each route verifies the caller's Firebase ID token itself — done server-side specifically to avoid Firebase Auth's client-side "recent login" requirement. Server lookups shared between a route handler and `generateMetadata` go in `src/lib/**/*-server.ts` (see `invite-server.ts`), not duplicated.
+`/api/invite/[token]`, `/api/invite/[token]/join` (POST), `/api/account` (DELETE), `/api/strava/{connect,callback,webhook}`, `/api/admin/**`. Where auth is required, each route verifies the caller's Firebase ID token itself — done server-side specifically to avoid Firebase Auth's client-side "recent login" requirement. Server lookups shared between a route handler and `generateMetadata` go in `src/lib/**/*-server.ts` (see `invite-server.ts`), not duplicated.
 
 ## Claude API (zone screenshot scan)
 

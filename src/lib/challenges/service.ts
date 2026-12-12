@@ -33,7 +33,6 @@ import {
   buildZoneActivity,
   type ManualActivityInput,
 } from "@/lib/challenges/challenge-doc";
-import { challengeScoring } from "@/lib/challenges/scoring";
 import type { ZoneActivityInput } from "@/lib/challenges/zone";
 import type { ZoneScreenshotResult } from "@/lib/challenges/zone-screenshot";
 
@@ -81,26 +80,33 @@ export async function findChallengeByToken(
   return (await res.json()) as Challenge;
 }
 
-/** Adds the user as a member. Callers check eligibility first. */
+export type JoinResult =
+  | { ok: true; challengeId: string }
+  | { ok: false; reason: "ended" | "not-found" | "failed" };
+
+/**
+ * Joins via the invite token, server-side (/api/invite/[token]/join): the
+ * server checks the token, so a client can't add itself to a challenge by
+ * id alone (firestore.rules forbid client-created member docs).
+ */
 export async function joinChallenge(
-  challenge: Pick<Challenge, "id" | "scoring">,
-  profile: MemberProfile
-): Promise<void> {
-  const db = firestoreDb();
-  const batch = writeBatch(db);
-
-  batch.set(
-    doc(db, COLLECTIONS.members(challenge.id), profile.uid),
-    buildNewMember(profile, challengeScoring(challenge))
+  inviteToken: string,
+  idToken: string
+): Promise<JoinResult> {
+  const res = await fetch(
+    `/api/invite/${encodeURIComponent(inviteToken)}/join`,
+    { method: "POST", headers: { Authorization: `Bearer ${idToken}` } }
   );
-  batch.update(doc(db, COLLECTIONS.users, profile.uid), {
-    challengeIds: arrayUnion(challenge.id),
-  });
-  batch.update(doc(db, COLLECTIONS.challenges, challenge.id), {
-    memberCount: increment(1),
-  });
-
-  await batch.commit();
+  if (res.ok) {
+    const { challengeId } = (await res.json()) as { challengeId: string };
+    return { ok: true, challengeId };
+  }
+  if (res.status === 409) {
+    const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+    if (error === "ended") return { ok: false, reason: "ended" };
+  }
+  if (res.status === 404) return { ok: false, reason: "not-found" };
+  return { ok: false, reason: "failed" };
 }
 
 /** One-shot fetch of the user's challenges (ids come from their user doc). */
