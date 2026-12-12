@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="text-center">
-      <p className="text-xl font-bold text-foreground">{value}</p>
+      <p className="text-xl font-semibold text-foreground">{value}</p>
       <p className="whitespace-nowrap text-xs text-muted">{label}</p>
     </div>
   );

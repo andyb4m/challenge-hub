@@ -7,7 +7,7 @@ export function AdminUserList({ users }: { users: AdminUserSummary[] }) {
   if (users.length === 0) {
     return (
       <Card>
-        <CardContent className="p-6 text-sm text-muted">No users yet.</CardContent>
+        <CardContent className="p-5 text-sm text-muted">No users yet</CardContent>
       </Card>
     );
   }
@@ -16,7 +16,7 @@ export function AdminUserList({ users }: { users: AdminUserSummary[] }) {
     <div className="flex flex-col gap-2">
       {users.map((user) => (
         <Link key={user.uid} href={`/admin/users/${user.uid}`} className="block">
-          <Card className="transition-colors duration-200 hover:bg-card-hover">
+          <Card className="transition-colors duration-150 hover:bg-raised motion-reduce:transition-none">
             <CardContent className="flex items-center justify-between gap-3 p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-foreground">

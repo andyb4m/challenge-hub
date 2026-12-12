@@ -8,6 +8,8 @@ import { RecentActivityCard } from "@/components/challenges/recent-activity-card
 import { AdminUserDetailSkeleton } from "@/components/admin/admin-user-detail-skeleton";
 import type { RecentActivity } from "@/lib/challenges/service";
 import { StravaBadge } from "@/components/strava-badge";
+import { ArrowLeftIcon } from "@/components/ui/icons";
+import { formatDayShort } from "@/lib/format";
 
 interface AdminUserDetail {
   uid: string;
@@ -83,7 +85,7 @@ function AdminUserDetailContent({ uid }: { uid: string }) {
   }
 
   if (state.kind === "not-found") {
-    return <p className="text-sm text-muted">User not found.</p>;
+    return <p className="text-sm text-muted">User not found</p>;
   }
 
   if (state.kind === "error") {
@@ -99,7 +101,7 @@ function AdminUserDetailContent({ uid }: { uid: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
           {user.displayName}
           {user.stravaConnected && (
             <StravaBadge className="px-2" />
@@ -107,7 +109,8 @@ function AdminUserDetailContent({ uid }: { uid: string }) {
         </h1>
         <p className="text-sm text-muted">{user.email}</p>
         <p className="text-xs text-faint">
-          Joined {user.createdAt.slice(0, 10)} · {user.challengeCount}{" "}
+          Joined {formatDayShort(user.createdAt)} {user.createdAt.slice(0, 4)} ·{" "}
+          {user.challengeCount}{" "}
           {user.challengeCount === 1 ? "challenge" : "challenges"}
         </p>
       </div>
@@ -124,12 +127,13 @@ export default function AdminUserDetailPage({
 }) {
   return (
     <RequireAuth>
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
+      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
         <Link
           href="/admin"
-          className="flex items-center gap-1 text-sm text-muted hover:text-foreground"
+          className="flex items-center gap-1.5 self-start text-sm text-muted hover:text-foreground"
         >
-          ← Admin
+          <ArrowLeftIcon />
+          Admin
         </Link>
         <AdminUserDetailContent uid={params.uid} />
       </main>

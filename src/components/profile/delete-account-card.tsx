@@ -36,7 +36,7 @@ export function DeleteAccountCard({ user }: { user: FirebaseUser }) {
   return (
     <Card className="border border-error/30">
       <CardHeader>
-        <CardTitle className="text-error">Delete account</CardTitle>
+        <CardTitle>Delete account</CardTitle>
         <CardDescription>
           Permanently deletes your profile and removes you from every
           challenge you&apos;re a member of, including your logged
@@ -68,9 +68,9 @@ export function DeleteAccountCard({ user }: { user: FirebaseUser }) {
           </>
         ) : (
           <Button
-            variant="destructive"
+            variant="outline"
             onClick={() => setConfirming(true)}
-            className="self-start"
+            className="self-start border-error/40 text-error hover:bg-error/10"
           >
             Delete account
           </Button>

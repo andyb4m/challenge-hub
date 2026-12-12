@@ -20,7 +20,7 @@ export function AdminTopUsers({ users }: { users: AdminUserSummary[] }) {
         {top.map((user, i) => (
           <div
             key={user.uid}
-            className="flex items-center justify-between gap-3 border-b border-line/40 py-2.5 text-sm first:pt-0 last:border-b-0 last:pb-0"
+            className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-sm first:pt-0 last:border-b-0 last:pb-0"
           >
             <span className="flex min-w-0 items-center gap-2">
               <span className="w-4 shrink-0 text-xs text-faint">{i + 1}</span>

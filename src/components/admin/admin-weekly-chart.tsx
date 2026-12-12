@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDayShort } from "@/lib/format";
 
 // Hand-rolled SVG, no charting dependency — matches ProgressChart's approach.
 const WIDTH = 640;
@@ -7,7 +8,11 @@ const PADDING = { top: 16, right: 12, bottom: 28, left: 28 };
 const PLOT_WIDTH = WIDTH - PADDING.left - PADDING.right;
 const PLOT_HEIGHT = HEIGHT - PADDING.top - PADDING.bottom;
 const Y_TICKS = 3;
-const FILL_COLOR = "#8b5cf6"; // primary.light — brand gradient's accent stop
+// Neutral: the accent is reserved for primary actions and "you" (see
+// ui-conventions.md). Same chart tokens as ProgressChart.
+const LINE_COLOR = "#E8EAF2"; // foreground
+const GRID_COLOR = "#292C3F"; // line
+const LABEL_COLOR = "#8A90A8"; // faint
 
 export function AdminWeeklyChart({
   data,
@@ -25,7 +30,7 @@ export function AdminWeeklyChart({
     Math.round((maxY / Y_TICKS) * i)
   );
 
-  // Subsample x-axis labels so 8 weeks of "MM-DD" text doesn't overlap.
+  // Subsample x-axis labels so 8 weeks of "23 Nov" text doesn't overlap.
   const xLabelCount = Math.min(data.length, 4);
   const xLabelIndices = Array.from({ length: xLabelCount }, (_, i) =>
     Math.round((i / Math.max(xLabelCount - 1, 1)) * (data.length - 1))
@@ -43,13 +48,6 @@ export function AdminWeeklyChart({
           role="img"
           aria-label="Activities logged per week, over the last 8 weeks"
         >
-          <defs>
-            <linearGradient id="adminWeeklyFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={FILL_COLOR} stopOpacity="0.45" />
-              <stop offset="100%" stopColor={FILL_COLOR} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
           {yTickValues.map((value) => (
             <g key={value}>
               <line
@@ -57,7 +55,7 @@ export function AdminWeeklyChart({
                 x2={WIDTH - PADDING.right}
                 y1={y(value)}
                 y2={y(value)}
-                stroke="#334155"
+                stroke={GRID_COLOR}
                 strokeWidth={1}
               />
               <text
@@ -66,7 +64,7 @@ export function AdminWeeklyChart({
                 textAnchor="end"
                 dominantBaseline="middle"
                 fontSize={10}
-                fill="#94a3b8"
+                fill={LABEL_COLOR}
               >
                 {value}
               </text>
@@ -78,20 +76,21 @@ export function AdminWeeklyChart({
               key={data[i].weekStart}
               x={x(i)}
               y={HEIGHT - 8}
-              textAnchor="middle"
+              // Edge labels anchor inward so they aren't clipped
+              textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"}
               fontSize={10}
-              fill="#94a3b8"
+              fill={LABEL_COLOR}
             >
-              {data[i].weekStart.slice(5)}
+              {formatDayShort(data[i].weekStart)}
             </text>
           ))}
 
-          <polygon points={areaPoints} fill="url(#adminWeeklyFill)" />
+          <polygon points={areaPoints} fill={LINE_COLOR} fillOpacity={0.06} />
           <polyline
             points={linePoints}
             fill="none"
-            stroke={FILL_COLOR}
-            strokeWidth={2}
+            stroke={LINE_COLOR}
+            strokeWidth={1.5}
             strokeLinejoin="round"
             strokeLinecap="round"
           />

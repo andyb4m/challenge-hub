@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 
 export default function DatenschutzPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">
+        <h1 className="text-xl font-semibold text-foreground">
           Datenschutzerklärung
         </h1>
         <p className="mt-1 text-sm text-muted">Stand: Juli 2026</p>
@@ -30,7 +30,7 @@ export default function DatenschutzPage() {
           E-Mail:{" "}
           <a
             href="mailto:andy.voinescu@web.de"
-            className="text-primary-light hover:underline"
+            className="text-foreground underline underline-offset-4 hover:text-muted"
           >
             andy.voinescu@web.de
           </a>
@@ -112,7 +112,7 @@ export default function DatenschutzPage() {
             Stravas eigener Datenschutzerklärung.
           </li>
         </ul>
-        <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+        <p className="rounded-xl border border-line bg-raised px-3 py-2 text-xs text-muted">
           Zu prüfen/ergänzen: Serverstandort der Firestore-Datenbank (Google
           Cloud Console → Firestore → Standort) und ob Daten dadurch
           außerhalb der EU/des EWR verarbeitet werden. Falls ja, sind die
