@@ -7,14 +7,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
   return (
     <>
-      <div className="flex-1">{children}</div>
-      <div className={cn(user && "pb-16 sm:pb-0")}>
-        <SiteFooter />
-      </div>
+      <div className={cn("flex-1", user && "pb-16 sm:pb-0")}>{children}</div>
+      {/* Legal links: footer while signed out (landing, sign-in, register,
+          so they're reachable before registration); signed-in users find
+          them at the bottom of /profile instead. */}
+      {!loading && !user && <SiteFooter />}
       {user && <BottomNav />}
     </>
   );

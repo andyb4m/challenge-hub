@@ -9,14 +9,11 @@ export function LegalLinks({ className }: { className?: string }) {
         className
       )}
     >
-      <Link href="/impressum" className="hover:text-muted">
+      <Link href="/impressum" className="inline-flex min-h-11 items-center hover:text-muted">
         Impressum
       </Link>
-      <Link href="/datenschutz" className="hover:text-muted">
+      <Link href="/datenschutz" className="inline-flex min-h-11 items-center hover:text-muted">
         Datenschutz
-      </Link>
-      <Link href="/terms" className="hover:text-muted">
-        Terms
       </Link>
     </div>
   );

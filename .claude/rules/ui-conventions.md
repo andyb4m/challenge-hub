@@ -37,11 +37,11 @@ Character: a coach's logbook — calm, factual, numbers first. Signature element
 ## Navigation and layout
 
 - Mobile primary nav is `BottomNav` (`src/components/bottom-nav.tsx`): fixed, `sm:hidden`, three tabs — Challenges / Activity / Profile — with active state via a `usePathname()` prefix match.
-- `AppShell` (`src/components/app-shell.tsx`) shows `BottomNav` only when signed in, reserves bottom padding so the bar doesn't cover content, and renders `SiteFooter`.
+- `AppShell` (`src/components/app-shell.tsx`) shows `BottomNav` only when signed in (reserving bottom padding so the bar doesn't cover content) and `SiteFooter` only when signed out.
 - The header's `AccountMenu` is desktop-only (`hidden sm:block` in `site-header.tsx`). On mobile the header is just the wordmark; **Sign out lives in `SignOutButton` on `/profile`**.
 - `/activity` mirrors the nav tab via `useMyActivities` and `RecentActivityCard`. The `/challenges` hub keeps its 5-item recent-activity teaser with a "See all" link.
 - "New challenge" is an icon-only `Button size="icon"`, not a fourth tab: nav tabs are places you return to; creating is a one-off action.
-- **Legal links render in exactly one place**: `SiteFooter`, which is global via `AppShell` (German law requires the Impressum to be reachable before registration). Don't add `LegalLinks` anywhere else — a page-level copy on `/profile` caused visible duplication and was reverted.
+- **Legal links (`LegalLinks`: Impressum, Datenschutz) render in two places, never both at once**: `SiteFooter` while signed out, so they are reachable before registration (German law), and the bottom of `/profile` while signed in (two taps via the bottom nav). Seeing them on every page was noise. The former terms of service live in the Datenschutz page's "Nutzung der App" section (`/datenschutz#nutzung`); `/terms` redirects there (`next.config.mjs`; a page calling `permanentRedirect()` was prerendered into a 308 without a `Location` header).
 
 ## Accessibility baseline (no formal audit yet — do the basics now)
 

@@ -12,7 +12,7 @@ export default function DatenschutzPage() {
         <h1 className="text-xl font-semibold text-foreground">
           Datenschutzerklärung
         </h1>
-        <p className="mt-1 text-sm text-muted">Stand: Juli 2026</p>
+        <p className="mt-1 text-sm text-muted">Stand: Dezember 2026</p>
       </div>
 
       <Section title="1. Verantwortlicher">
@@ -63,9 +63,20 @@ export default function DatenschutzPage() {
             Strava-API deine Trainingsaktivitäten ab (Name, Sportart, Distanz,
             Dauer, Startzeit, Streckenverlauf sowie – für Punkte-Challenges –
             deine Herzfrequenzzonen) und gleichen sie automatisch mit deinen
-            Challenges ab. Du kannst die Verbindung jederzeit über die
+            Challenges ab. Übernommen werden nur Aktivitäten, die nach dem
+            Verbinden gestartet wurden; frühere Aktivitäten werden nicht
+            importiert. Du kannst die Verbindung jederzeit über die
             Profilseite trennen; danach werden keine weiteren Aktivitäten
             mehr abgerufen.
+          </li>
+          <li>
+            <span className="text-foreground">Screenshots (optional):</span>{" "}
+            wenn du bei einer Punkte-Challenge „Screenshot scannen“ nutzt,
+            wird das Bild (z. B. die Herzfrequenzzonen-Ansicht deiner
+            Sportuhr-App) einmalig zur automatischen Auslesung der
+            Zonenminuten übermittelt (siehe Abschnitt 4). Das Bild selbst
+            wird von uns nicht gespeichert; gespeichert wird nur ein
+            täglicher Zähler deiner Scans, um die Nutzung zu begrenzen.
           </li>
           <li>
             <span className="text-foreground">Nutzungsdaten:</span> technische
@@ -110,6 +121,13 @@ export default function DatenschutzPage() {
             Trainingsdaten erfolgt auf Grundlage deiner Einwilligung
             (OAuth-Autorisierung bei Strava) und unterliegt zusätzlich
             Stravas eigener Datenschutzerklärung.
+          </li>
+          <li>
+            <span className="text-foreground">Anthropic PBC</span> (KI-Dienst
+            Claude) – nur wenn du die Funktion „Screenshot scannen“ nutzt.
+            Das Bild wird über die Claude-API ausgewertet, um die
+            Zonenminuten auszulesen, und unterliegt zusätzlich den
+            Datenschutzbestimmungen von Anthropic.
           </li>
         </ul>
         <p className="rounded-xl border border-line bg-raised px-3 py-2 text-xs text-muted">
@@ -161,7 +179,7 @@ export default function DatenschutzPage() {
       <Section title="8. Strava-Anbindung">
         <p>
           Die optionale Strava-Anbindung ist aktiv. Nach dem Verbinden
-          deines Konto ruft die Anwendung neue Aktivitäten automatisch ab
+          deines Kontos ruft die Anwendung neue Aktivitäten automatisch ab
           (über einen von Strava bereitgestellten Webhook) und gleicht sie
           mit deinen laufenden Challenges ab. Gelöschte Aktivitäten werden
           entsprechend auch bei uns entfernt. Du kannst die Verbindung
@@ -175,6 +193,37 @@ export default function DatenschutzPage() {
           Profilbildung im Sinne von Art. 22 DSGVO statt. Rangfolgen in
           Challenges werden ausschließlich zur Anzeige innerhalb der von dir
           genutzten Challenges berechnet.
+        </p>
+      </Section>
+
+      <Section id="nutzung" title="10. Nutzung der App">
+        <p>
+          Challenge Hub ist ein privat betriebenes, nicht-kommerzielles
+          Hobbyprojekt. Es wird ohne Gewähr bereitgestellt: Funktionen können
+          sich ändern, und die App kann jederzeit offline gehen oder
+          eingestellt werden. Punkte, Ranglisten und die Strava-Anbindung
+          sind nach bestem Wissen umgesetzt, aber nicht garantiert
+          fehlerfrei.
+        </p>
+        <p>
+          Bitte nutze die App fair: keine Belästigung anderer Mitglieder,
+          keine rechtswidrigen oder bewusst falschen Inhalte und keine
+          Versuche, auf fremde Konten oder Daten zuzugreifen oder
+          Zugriffsbeschränkungen zu umgehen. Bei klaren Verstößen kann ein
+          Konto oder eine Challenge entfernt werden.
+        </p>
+        <p>
+          Deine Inhalte (Challenge-Namen, Beschreibungen, Aktivitäten,
+          Anzeigename) bleiben deine; sie werden den Mitgliedern der
+          Challenges angezeigt, an denen du teilnimmst. Die Nutzung der
+          Strava-Anbindung unterliegt zusätzlich den Nutzungsbedingungen von
+          Strava.
+        </p>
+        <p>
+          Soweit gesetzlich zulässig, wird keine Haftung für mittelbare
+          Schäden oder Datenverlust übernommen. Die Haftung für Vorsatz und
+          grobe Fahrlässigkeit sowie jede andere nach deutschem Recht nicht
+          ausschließbare Haftung bleibt unberührt. Es gilt deutsches Recht.
         </p>
       </Section>
     </main>
