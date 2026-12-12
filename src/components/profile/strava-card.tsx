@@ -9,6 +9,7 @@ import { firstError, maxHeartRateSchema } from "@/lib/auth/validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatDayShort } from "@/lib/format";
 import {
   Card,
   CardContent,
@@ -113,9 +114,11 @@ export function StravaCard({
           <>
             <p className="text-sm text-muted">
               Connected as athlete{" "}
-              <span className="font-medium">#{profile.strava.athleteId}</span>{" "}
-              since{" "}
-              {new Date(profile.strava.connectedAt).toLocaleDateString()}.
+              <span className="font-medium text-foreground">
+                #{profile.strava.athleteId}
+              </span>{" "}
+              since {formatDayShort(profile.strava.connectedAt)}{" "}
+              {profile.strava.connectedAt.slice(0, 4)}
             </p>
             <Button
               variant="outline"
@@ -130,13 +133,13 @@ export function StravaCard({
           <Button
             onClick={handleConnect}
             disabled={connecting}
-            className="self-start bg-none bg-[#FC4C02] text-white hover:bg-[#e04502]"
+            className="self-start bg-strava text-white hover:bg-strava/90"
           >
             {connecting ? "Connecting…" : "Connect with Strava"}
           </Button>
         ) : (
           <p className="text-sm text-muted">
-            Strava connection isn&apos;t available yet — API credentials
+            Strava connection isn&apos;t available yet: API credentials
             haven&apos;t been configured.
           </p>
         )}
@@ -150,9 +153,9 @@ export function StravaCard({
         <div className="mt-2 flex flex-col gap-1.5 border-t border-line pt-4">
           <Label htmlFor="maxHeartRate">Max heart rate (bpm)</Label>
           <p className="text-xs text-muted">
-            Needed for zone challenges to compute your training zones from
-            Strava — same %-of-max-HR model as a Garmin zone chart. Without
-            it, your Strava activities are skipped for zone challenges.
+            Zone challenges use it to work out your heart-rate zones from
+            Strava, the same percent-of-max model as a Garmin zone chart.
+            Without it, Strava workouts are skipped in zone challenges.
           </p>
           <form onSubmit={handleSaveMaxHeartRate} className="flex gap-2">
             <Input
@@ -174,7 +177,7 @@ export function StravaCard({
             </Button>
           </form>
           {hrStatus.kind === "saved" && (
-            <p className="text-xs text-success">Saved.</p>
+            <p className="text-xs text-success">Saved</p>
           )}
           {hrStatus.kind === "error" && (
             <p role="alert" className="text-xs text-error">

@@ -89,7 +89,7 @@ export function ProfileForm({
       <CardHeader>
         <CardTitle>Profile</CardTitle>
         <CardDescription>
-          How you appear to other challenge members.
+          How you appear to other challenge members
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -100,10 +100,10 @@ export function ProfileForm({
               src={profile.photoURL}
               alt="Profile photo"
               referrerPolicy="no-referrer"
-              className="h-16 w-16 rounded-full object-cover"
+              className="h-16 w-16 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-line text-xl font-medium text-muted">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-raised text-xl font-medium text-muted">
               {profile.displayName.charAt(0).toUpperCase()}
             </span>
           )}
@@ -155,7 +155,7 @@ export function ProfileForm({
             </p>
           )}
           {status.kind === "saved" && (
-            <p className="text-sm text-success">Saved.</p>
+            <p className="text-sm text-success">Saved</p>
           )}
 
           <Button

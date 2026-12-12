@@ -88,7 +88,7 @@ function AdminContent() {
       </div>
       <AdminStatsView stats={state.stats} />
       <div className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold text-foreground">Users</h2>
+        <h2 className="text-base font-semibold text-foreground">Users</h2>
         <AdminUserList users={state.users} />
       </div>
     </div>
@@ -98,8 +98,8 @@ function AdminContent() {
 export default function AdminPage() {
   return (
     <RequireAuth>
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground">Admin dashboard</h1>
+      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
+        <h1 className="text-xl font-semibold text-foreground">Admin dashboard</h1>
         <AdminContent />
       </main>
     </RequireAuth>

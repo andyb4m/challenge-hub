@@ -8,7 +8,7 @@ function TrendCard({ label, trend }: { label: string; trend: AdminTrend }) {
       <CardContent className="flex flex-col gap-1 p-5">
         <p className="text-sm text-muted">{label}</p>
         <div className="flex items-baseline gap-2">
-          <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
+          <p className="text-3xl font-semibold text-foreground">
             {trend.current}
           </p>
           {trend.deltaPct !== null && (
@@ -22,7 +22,7 @@ function TrendCard({ label, trend }: { label: string; trend: AdminTrend }) {
             </span>
           )}
         </div>
-        <p className="text-xs text-faint">vs. {trend.previous} the week before</p>
+        <p className="text-xs text-faint">vs {trend.previous} the week before</p>
       </CardContent>
     </Card>
   );

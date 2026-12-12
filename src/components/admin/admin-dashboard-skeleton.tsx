@@ -16,14 +16,14 @@ export function AdminDashboardSkeleton() {
       </div>
 
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="p-5">
           <Skeleton className="h-48 w-full" />
         </CardContent>
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-5">
             <Skeleton className="h-24 w-full" />
           </CardContent>
         </Card>

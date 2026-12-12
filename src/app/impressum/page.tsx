@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function ImpressumPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
-      <h1 className="text-2xl font-bold text-foreground">Impressum</h1>
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
+      <h1 className="text-xl font-semibold text-foreground">Impressum</h1>
 
       <Card>
         <CardHeader>
@@ -31,7 +31,7 @@ export default function ImpressumPage() {
             E-Mail:{" "}
             <a
               href="mailto:andy.voinescu@web.de"
-              className="text-primary-light hover:underline"
+              className="text-foreground underline underline-offset-4 hover:text-muted"
             >
               andy.voinescu@web.de
             </a>

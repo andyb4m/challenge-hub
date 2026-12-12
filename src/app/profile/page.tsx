@@ -18,7 +18,7 @@ function ProfileContent() {
   }
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-5 py-6">
       <ProfileForm user={user} profile={profile} />
       <StravaCard user={user} profile={profile} />
       <SignOutButton />

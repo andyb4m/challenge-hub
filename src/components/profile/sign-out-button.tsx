@@ -19,7 +19,7 @@ export function SignOutButton() {
         <CardTitle>Account</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <p className="text-sm text-muted">Signed in on this device.</p>
+        <p className="text-sm text-muted">Signed in on this device</p>
         <Button variant="outline" onClick={handleSignOut} className="self-start">
           Sign out
         </Button>

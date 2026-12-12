@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">
+        <h1 className="text-xl font-semibold text-foreground">
           Terms of Service
         </h1>
         <p className="mt-1 text-sm text-muted">Last updated: July 2026</p>
@@ -20,7 +20,7 @@ export default function TermsPage() {
           Challenge Hub is a privately run, non-commercial app for a closed
           group of friends to run shared fitness challenges. It&apos;s
           operated by one person as a hobby project, not a company — see the{" "}
-          <a href="/impressum" className="text-primary-light hover:underline">
+          <a href="/impressum" className="text-foreground underline underline-offset-4 hover:text-muted">
             Impressum
           </a>{" "}
           for who&apos;s responsible for it. These terms describe what you
@@ -83,7 +83,7 @@ export default function TermsPage() {
           see the{" "}
           <a
             href="/datenschutz"
-            className="text-primary-light hover:underline"
+            className="text-foreground underline underline-offset-4 hover:text-muted"
           >
             Datenschutzerklärung
           </a>{" "}
@@ -133,7 +133,7 @@ export default function TermsPage() {
       <Section title="10. Governing law">
         <p>
           These terms are governed by German law. See the{" "}
-          <a href="/impressum" className="text-primary-light hover:underline">
+          <a href="/impressum" className="text-foreground underline underline-offset-4 hover:text-muted">
             Impressum
           </a>{" "}
           for contact details if you have questions.

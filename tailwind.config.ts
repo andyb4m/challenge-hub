@@ -24,10 +24,7 @@ const config: Config = {
           // Inset fills inside cards: inputs, pills, bar tracks
           secondary: "#0D1020",
         },
-        card: {
-          DEFAULT: "#161A2E",
-          hover: "#1E2340",
-        },
+        card: "#161A2E",
         // Raised surface: the current user's row, hovered rows, menus
         raised: "#1E2340",
         // Text: 15.7 / 8.0 / 6.0:1 on the page, ≥4.8:1 on every surface
@@ -40,7 +37,6 @@ const config: Config = {
         primary: {
           DEFAULT: "#F0A35E",
           dark: "#E8954B",
-          light: "#F0A35E",
         },
         // "In bonus range" and positive states
         teal: "#5EC4B6",
@@ -57,15 +53,11 @@ const config: Config = {
           light: "#fd6a2c",
         },
         success: "#5EC4B6",
-        // warning / info are being retired screen by screen (one accent +
-        // teal); kept until their last usages are restyled.
-        warning: "#f59e0b",
         error: {
           DEFAULT: "#f87171",
           // Solid fill behind white text (destructive button): 4.8:1
           dark: "#dc2626",
         },
-        info: "#60a5fa",
       },
       fontFamily: {
         sans: [

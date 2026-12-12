@@ -16,16 +16,16 @@ export function AdminWeekdayHeatmap({ counts }: { counts: number[] }) {
             const intensity = counts[i] / max;
             return (
               <div key={label} className="flex flex-col items-center gap-1">
-                <div className="flex h-16 w-full items-end rounded-md bg-primary/10 p-1">
+                <div className="flex h-16 w-full items-end rounded-md bg-raised p-1">
                   <div
-                    className="w-full rounded-sm bg-primary"
+                    className="w-full rounded-sm bg-muted"
                     style={{
                       height: counts[i] > 0 ? `${Math.max(intensity * 100, 10)}%` : "0%",
                     }}
                   />
                 </div>
-                <span className="text-[10px] text-muted">{label}</span>
-                <span className="text-xs font-semibold tabular-nums text-foreground">
+                <span className="text-xs text-muted">{label}</span>
+                <span className="text-xs font-semibold text-foreground">
                   {counts[i]}
                 </span>
               </div>
