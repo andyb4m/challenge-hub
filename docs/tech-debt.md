@@ -7,4 +7,3 @@ Open items only. When one is done, delete it (the PR carries the history) and, i
 - [ ] **Datenschutz placeholder**: Firestore server region (Firebase console → Firestore → location) is needed for the EU-transfer clause. Flagged inline on the page.
 - [ ] **Strava dashboard "Website" field** still shows the old `runningchallenge.netlify.app`. Cosmetic only, not used by OAuth.
 - [ ] **No formal accessibility audit** (contrast, screen readers, WCAG 2.1 AA). Baseline practices are in `.claude/rules/ui-conventions.md`.
-- [ ] **Joining without an invite is possible at the rules level.** `members/{uid}` lets any signed-in user create their own member doc in any challenge whose id they know, and add any id to their own `challengeIds`. Ids are random, so this needs a leaked id; the fix needs a rules design that checks the invite token server-side. Raised by the security reviewer on the `users/{uid}` lock PR.

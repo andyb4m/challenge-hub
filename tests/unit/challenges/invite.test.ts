@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
+  hasEndedEverywhere,
+  isWellFormedInviteToken,
   buildJoinUrl,
   checkJoinEligibility,
   generateInviteToken,
@@ -68,5 +70,28 @@ describe("checkJoinEligibility (reusable invite link)", () => {
 
   it("tolerates user docs without a challengeIds field", () => {
     expect(checkJoinEligibility(challenge, {}, "2026-07-02").canJoin).toBe(true);
+  });
+});
+
+describe("isWellFormedInviteToken", () => {
+  it("accepts generated tokens and rejects anything else", () => {
+    expect(isWellFormedInviteToken(generateInviteToken())).toBe(true);
+    expect(isWellFormedInviteToken("")).toBe(false);
+    expect(isWellFormedInviteToken("abc/def")).toBe(false);
+    expect(isWellFormedInviteToken("a".repeat(65))).toBe(false);
+    expect(isWellFormedInviteToken(42)).toBe(false);
+    expect(isWellFormedInviteToken(undefined)).toBe(false);
+  });
+});
+
+describe("hasEndedEverywhere", () => {
+  it("still allows joining on the end date, and the day after in UTC (time zones behind UTC)", () => {
+    expect(hasEndedEverywhere("2026-12-10", new Date("2026-12-10T12:00:00Z"))).toBe(false);
+    expect(hasEndedEverywhere("2026-12-10", new Date("2026-12-11T05:00:00Z"))).toBe(false);
+  });
+
+  it("refuses once the end date has passed in every time zone", () => {
+    expect(hasEndedEverywhere("2026-12-10", new Date("2026-12-12T00:30:00Z"))).toBe(true);
+    expect(hasEndedEverywhere("2026-11-30", new Date("2026-12-12T00:30:00Z"))).toBe(true);
   });
 });

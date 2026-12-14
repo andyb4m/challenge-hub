@@ -17,7 +17,11 @@ const {
   mockBatchDelete: vi.fn(),
   mockBatchUpdate: vi.fn(),
   mockBatchCommit: vi.fn(async () => {}),
-  mockDoc: vi.fn((path: string) => ({ __path: path })),
+  mockDoc: vi.fn((path: string) => ({
+    __path: path,
+    // c3 stands for an id the user listed without being a member
+    get: async () => ({ exists: !path.startsWith("challenges/c3/") }),
+  })),
   mockWhere: vi.fn(),
   mockGet: vi.fn(),
   mockUserGet: vi.fn(),
@@ -102,6 +106,9 @@ describe("DELETE /api/account", () => {
       { __path: "challenges/c1" },
       { memberCount: { __increment: -1 } }
     );
+    expect(mockBatchDelete).toHaveBeenCalledWith(
+      expect.objectContaining({ __path: "challenges/c1/members/u1" })
+    );
     expect(mockWhere).toHaveBeenCalledWith(
       "challenges/c1/activities",
       "uid",
@@ -111,6 +118,22 @@ describe("DELETE /api/account", () => {
     expect(mockBatchDelete).toHaveBeenCalledWith("activity-ref");
     expect(mockUserDelete).toHaveBeenCalled();
     expect(mockDeleteUser).toHaveBeenCalledWith("u1");
+  });
+
+  it("doesn't touch memberCount for a listed challenge the user isn't a member of", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "u1" });
+    mockUserGet.mockResolvedValue({
+      exists: true,
+      data: () => ({ challengeIds: ["c3"] }),
+    });
+    mockGet.mockResolvedValue({ docs: [] });
+
+    const res = await DELETE(makeRequest("good"));
+
+    expect(res.status).toBe(200);
+    expect(mockBatchUpdate).not.toHaveBeenCalled();
+    expect(mockBatchDelete).not.toHaveBeenCalled();
+    expect(mockUserDelete).toHaveBeenCalled();
   });
 
   it("skips the challenge loop and still deletes the account when the user has no challenges", async () => {

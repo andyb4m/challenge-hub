@@ -20,6 +20,23 @@ export function generateInviteToken(
   return token;
 }
 
+/** Shape check for an invite token from a URL, before any lookup. */
+export function isWellFormedInviteToken(token: unknown): token is string {
+  return typeof token === "string" && /^[A-Za-z0-9]{1,64}$/.test(token);
+}
+
+/**
+ * Server-side "has this challenge ended?" for joining. The client decides
+ * by the member's local date, but the server runs in UTC, and every time
+ * zone's date is at most one day behind UTC. So the server only refuses
+ * once the end date has passed everywhere, never earlier than the client
+ * would.
+ */
+export function hasEndedEverywhere(endDate: string, now: Date): boolean {
+  const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  return endDate < oneDayAgo.toISOString().slice(0, 10);
+}
+
 export function buildJoinUrl(token: string, origin: string): string {
   return `${origin}/join/${token}`;
 }

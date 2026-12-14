@@ -34,19 +34,29 @@ service cloud.firestore {
       // fields — so there is no client query to allow here.
       allow get: if request.auth != null && isChallengeMember(challengeId);
       allow list: if false;
-      allow create: if request.auth != null;
-      // Creator may edit anything; any signed-in user may touch memberCount
-      // only (bumped in the same batch that creates their member doc on join)
+      allow create: if request.auth != null
+        && request.resource.data.createdBy == request.auth.uid;
+      // Creator only. memberCount is bumped server-side on join
+      // (/api/invite/[token]/join), not by the joining client.
       allow update: if request.auth != null
-        && (resource.data.createdBy == request.auth.uid
-          || request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['memberCount']));
+        && resource.data.createdBy == request.auth.uid;
       allow delete: if request.auth != null
         && resource.data.createdBy == request.auth.uid;
 
       match /members/{uid} {
         allow read: if request.auth != null && isChallengeMember(challengeId);
-        allow write: if request.auth != null && request.auth.uid == uid;
+        // Joining runs server-side (/api/invite/[token]/join checks the
+        // invite token), so a client can't add itself to a challenge by id
+        // alone. The one client create is the creator's own member doc, in
+        // the batch that creates the challenge: the challenge doesn't exist
+        // yet, and will exist with this user as creator once the batch lands.
+        allow create: if request.auth != null && request.auth.uid == uid
+          && !exists(/databases/$(database)/documents/challenges/$(challengeId))
+          && getAfter(/databases/$(database)/documents/challenges/$(challengeId)).data.createdBy == request.auth.uid;
+        // Own running totals, kept by manual logging (trust model: friends).
+        allow update: if request.auth != null && request.auth.uid == uid;
+        // Member docs are removed server-side only (account / challenge deletion).
+        allow delete: if false;
       }
 
       match /activities/{activityId} {
@@ -60,6 +70,7 @@ service cloud.firestore {
         // itself — see deleteActivity()'s doc comment for the resurrection
         // caveat if the activity still exists there.
         allow create: if request.auth != null
+          && isChallengeMember(challengeId)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.source == 'manual';
         allow delete: if request.auth != null
