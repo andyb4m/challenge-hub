@@ -14,6 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { bonusHintText } from "@/components/challenges/bonus-hint-text";
+import { challengeStatus, localToday } from "@/lib/challenges/scoring";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,6 +37,10 @@ export function ZoneAnalytics({
   const low = Math.round(config.bonus.low * 100);
   const high = Math.round(config.bonus.high * 100);
   const withActivity = members.filter((m) => lowIntensityRatio(m) !== null);
+
+  const me = members.find((m) => m.uid === currentUid);
+  const myHint =
+    me && challengeStatus(challenge, localToday()) === "active" ? bonusHintText(me, config) : null;
 
   return (
     <Card>
@@ -85,6 +91,7 @@ export function ZoneAnalytics({
             })}
           </ul>
         )}
+        {myHint && <p className="text-sm text-foreground">{myHint}</p>}
         <p className="text-xs text-muted">
           Inside the shaded range, all your points count ×{config.bonus.multiplier}
         </p>

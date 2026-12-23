@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { RequireAuth } from "@/components/auth/require-auth";
 import { findChallengeByTokenServer } from "@/lib/challenges/invite-server";
 import { challengeSummary } from "@/lib/challenges/scoring";
 import { JoinContent } from "./join-content";
@@ -38,10 +37,8 @@ export async function generateMetadata({
 
 export default function JoinPage({ params }: { params: { token: string } }) {
   return (
-    <RequireAuth>
-      <main className="flex min-h-[70vh] items-center justify-center px-5 py-8">
-        <JoinContent token={params.token} />
-      </main>
-    </RequireAuth>
+    <main className="flex min-h-[70vh] items-center justify-center px-5 py-8">
+      <JoinContent token={params.token} />
+    </main>
   );
 }

@@ -280,3 +280,57 @@ export function sortByRecency<T extends { startDate: string; syncedAt: string }>
     return a.syncedAt < b.syncedAt ? 1 : -1;
   });
 }
+
+/**
+ * Where a ranked member stands against the next one up: "129 pts behind
+ * Eleana", "Level with Eleana", "In the lead", or "Nobody has logged yet"
+ * while every score is zero. `ranked` is rankMembersForChallenge's output.
+ */
+export function standingLine(
+  challenge: ScoringFields,
+  ranked: ChallengeMember[],
+  uid: string
+): string {
+  const index = ranked.findIndex((m) => m.uid === uid);
+  if (index < 0) return "";
+  if (memberScore(challenge, ranked[0]) <= 0) return "Nobody has logged yet";
+
+  const mine = memberScore(challenge, ranked[index]);
+  if (index === 0) {
+    const next = ranked[1];
+    return next && memberScore(challenge, next) === mine
+      ? `Level with ${next.displayName}`
+      : "In the lead";
+  }
+  const above = ranked[index - 1];
+  const gap = roundToShown(challenge, memberScore(challenge, above) - mine);
+  // Also covers a gap too small to show ("0 km behind" reads as a bug)
+  if (gap === 0) return `Level with ${above.displayName}`;
+  return `${formatGap(challenge, gap)} behind ${above.displayName}`;
+}
+
+/** A score rounded the way it is displayed: 0.1 for km, miles and points, else whole. */
+function roundToShown(challenge: ScoringFields, value: number): number {
+  const unit = challenge.goal?.unit;
+  const tenths =
+    challengeScoring(challenge) === "zone" ||
+    (challengeScoring(challenge) === "goal" && (unit === "distance_km" || unit === "distance_miles"));
+  return tenths ? Math.round(value * 10) / 10 : Math.round(value);
+}
+
+function formatGap(challenge: ScoringFields, gap: number): string {
+  switch (challengeScoring(challenge)) {
+    case "goal":
+      return formatTotal(gap, challenge.goal?.unit ?? "count");
+    case "zone":
+      return `${gap.toLocaleString()} pts`;
+    case "variety":
+      return `${gap} ${gap === 1 ? "sport" : "sports"}`;
+  }
+}
+
+/** "13 days left", counting today and the end date; "Last day" on the end date. */
+export function daysLeftLabel(endDate: string, today: string): string {
+  const days = Math.round((Date.parse(endDate) - Date.parse(today)) / 86_400_000) + 1;
+  return days <= 1 ? "Last day" : `${days} days left`;
+}

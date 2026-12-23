@@ -124,6 +124,49 @@ export function hasZoneBonus(
   return ratio !== null && ratio >= config.bonus.low && ratio <= config.bonus.high;
 }
 
+export interface BonusHint {
+  /** "hard" = Z4 or Z5 minutes, "easy" = Z2 minutes */
+  kind: "hard" | "easy";
+  minutes: number;
+  /** What the bonus adds to the points the member already has */
+  gain: number;
+}
+
+/**
+ * The shortest way into the bonus range: how many more minutes of only
+ * easy or only hard training would bring this member's low-intensity
+ * share inside it. Null when they are already in, have no zone time yet,
+ * or no such number exists (tiny totals can jump right over a narrow
+ * range), so the hint never promises something that wouldn't happen.
+ */
+export function bonusHint(
+  member: Pick<ChallengeMember, "totalPoints" | "zoneMinutes" | "recoveryCount">,
+  config: ZoneConfig
+): BonusHint | null {
+  const ratio = lowIntensityRatio(member);
+  if (ratio === null || hasZoneBonus(member, config)) return null;
+
+  const zones = member.zoneMinutes ?? { z2: 0, z3: 0, z4: 0, z5: 0 };
+  const low = zones.z2 + 30 * (member.recoveryCount ?? 0);
+  const high = zones.z4 + zones.z5;
+  const { low: from, high: to, multiplier } = config.bonus;
+
+  const kind = ratio > to ? "hard" : "easy";
+  const exact =
+    kind === "hard" ? (low * (1 - to)) / to - high : (high * from) / (1 - from) - low;
+  // The epsilon absorbs float noise: 10.000000001 must not become 11
+  const minutes = Math.ceil(exact - 1e-6);
+  const gain = Math.round((member.totalPoints ?? 0) * (multiplier - 1));
+  if (!Number.isFinite(minutes) || minutes <= 0 || gain <= 0) return null;
+
+  const after = {
+    zoneMinutes:
+      kind === "hard" ? { ...zones, z4: zones.z4 + minutes } : { ...zones, z2: zones.z2 + minutes },
+    recoveryCount: member.recoveryCount,
+  };
+  return hasZoneBonus(after, config) ? { kind, minutes, gain } : null;
+}
+
 /**
  * Ratio as a whole-number percent for display, rounded *away* from the
  * bonus band when outside it (floor below `low`, ceil above `high`).

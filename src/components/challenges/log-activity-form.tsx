@@ -8,8 +8,9 @@ import {
   isDateInChallengeWindow,
 } from "@/lib/challenges/validation";
 import { firstError } from "@/lib/auth/validation";
-import { localToday } from "@/lib/challenges/scoring";
+import { formatTotal, localToday, memberTotalInUnit } from "@/lib/challenges/scoring";
 import { Button } from "@/components/ui/button";
+import { useLogFormOpen } from "@/components/challenges/use-log-form";
 import { formatDateRange } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,11 +19,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function LogActivityForm({
   challenge,
   uid,
+  onSaved,
 }: {
   challenge: Challenge;
   uid: string;
+  /** Called with what the entry added, e.g. "+5 km" */
+  onSaved: (earned: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useLogFormOpen();
   const [name, setName] = useState("");
   const [date, setDate] = useState(localToday());
   const [distanceKm, setDistanceKm] = useState("");
@@ -63,6 +67,13 @@ export function LogActivityForm({
     setSubmitting(true);
     try {
       await logManualActivity(input, challenge, uid);
+      const unit = challenge.goal?.unit ?? "count";
+      const added = {
+        totalDistance: input.distanceKm * 1000,
+        totalDuration: input.durationMinutes * 60,
+        activityCount: 1,
+      };
+      onSaved(`+${formatTotal(memberTotalInUnit(added, unit), unit)}`);
       setName("");
       setDistanceKm("");
       setDurationMinutes("");

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  bonusHint,
   calendarWeekOf,
   DEFAULT_ZONE_CONFIG,
   displayRatioPercent,
@@ -205,5 +206,51 @@ describe("zoneSplit", () => {
   it("is null without any zone time", () => {
     expect(zoneSplit(member([0, 0, 0, 0]))).toBeNull();
     expect(zoneSplit({})).toBeNull();
+  });
+});
+
+describe("bonusHint", () => {
+  const m = (z2: number, z4: number, extra = {}) => ({
+    totalPoints: 600,
+    zoneMinutes: { z2, z3: 0, z4, z5: 0 },
+    recoveryCount: 0,
+    ...extra,
+  });
+
+  it("asks for hard minutes above the range, easy minutes below it", () => {
+    // 340 / (340 + 60) = 0.85, so 340 easy + 50 hard is 10 min short
+    expect(bonusHint(m(340, 50), config)).toEqual({ kind: "hard", minutes: 10, gain: 90 });
+    // 140 / (140 + 60) = 0.7, so 120 easy + 60 hard is 20 min short
+    expect(bonusHint(m(120, 60), config)).toEqual({ kind: "easy", minutes: 20, gain: 90 });
+  });
+
+  it("counts recovery as easy time", () => {
+    expect(bonusHint(m(280, 50, { recoveryCount: 2 }), config)).toMatchObject({ kind: "hard", minutes: 10 });
+  });
+
+  it("is null inside the range and without zone time", () => {
+    expect(bonusHint(m(80, 20), config)).toBeNull();
+    expect(bonusHint(m(0, 0), config)).toBeNull();
+  });
+
+  it("is null when whole minutes would jump over the range", () => {
+    // 1 easy minute: one hard minute lands on 50%, below the range
+    expect(bonusHint(m(1, 0), config)).toBeNull();
+  });
+
+  it("is null when the bonus is worth nothing", () => {
+    expect(bonusHint(m(340, 50, { totalPoints: 0 }), config)).toBeNull();
+    expect(bonusHint(m(340, 50), { ...config, bonus: { ...config.bonus, multiplier: 1 } })).toBeNull();
+  });
+
+  it("really reaches the range whenever it promises to", () => {
+    for (let z2 = 0; z2 <= 400; z2 += 7) {
+      for (let z4 = 0; z4 <= 200; z4 += 9) {
+        const hint = bonusHint(m(z2, z4), config);
+        if (!hint) continue;
+        const after = hint.kind === "hard" ? m(z2, z4 + hint.minutes) : m(z2 + hint.minutes, z4);
+        expect(hasZoneBonus(after, config)).toBe(true);
+      }
+    }
   });
 });
