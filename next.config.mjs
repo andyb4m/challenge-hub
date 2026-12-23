@@ -1,11 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "*.googleusercontent.com" },
-      { protocol: "https", hostname: "*.strava.com" },
-    ],
-  },
+  // Turns off the /_next/image endpoint (it answers 404). The app only uses
+  // plain <img> tags, and Next 14 no longer gets fixes for that endpoint's
+  // critical advisories (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4). Don't
+  // re-enable it before upgrading to a supported Next.js version.
+  images: { unoptimized: true },
   async redirects() {
     return [
       // The terms of service were folded into the privacy page (Dec 2026).
