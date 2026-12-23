@@ -18,4 +18,14 @@ describe("safeNextPath", () => {
     expect(safeNextPath("//evil.example")).toBe(DEFAULT_AFTER_AUTH);
     expect(safeNextPath("javascript:alert(1)")).toBe(DEFAULT_AFTER_AUTH);
   });
+
+  it("rejects paths a browser resolves to another host", () => {
+    for (const raw of ["/\\evil.example", "/\t/evil.example", "/\n\\evil.example", "/.//evil.example", "/x/..//evil.example"]) {
+      expect(safeNextPath(raw)).toBe(DEFAULT_AFTER_AUTH);
+    }
+  });
+
+  it("keeps the query and hash", () => {
+    expect(safeNextPath("/challenges/abc?x=1#log")).toBe("/challenges/abc?x=1#log");
+  });
 });
