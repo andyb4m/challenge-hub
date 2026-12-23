@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { ChallengeDetailSkeleton } from "@/components/challenges/challenge-detail-skeleton";
@@ -16,6 +17,8 @@ import {
 } from "@/lib/challenges/scoring";
 import { Leaderboard } from "@/components/challenges/leaderboard";
 import { ActivityFeed } from "@/components/challenges/activity-feed";
+import { ActivitySaved } from "@/components/challenges/activity-saved";
+import { InviteFriendsCard } from "@/components/challenges/invite-friends-card";
 import { LogActivityForm } from "@/components/challenges/log-activity-form";
 import { ZoneLogForm } from "@/components/challenges/zone-log-form";
 import { VarietyLogForm } from "@/components/challenges/variety-log-form";
@@ -34,6 +37,7 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
   const { challenge, loading } = useChallenge(challengeId);
   const members = useMembers(challengeId);
   const activities = useActivities(challengeId);
+  const [savedEarned, setSavedEarned] = useState<string | null>(null);
 
   if (loading || !user) {
     return <ChallengeDetailSkeleton />;
@@ -42,7 +46,10 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
   if (!challenge) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-        <p className="text-sm text-muted">Challenge not found</p>
+        <p className="max-w-xs text-center text-sm text-muted">
+          This challenge doesn&apos;t exist, or you haven&apos;t joined it yet.
+          Ask someone in it for the invite link.
+        </p>
         <Link
           href="/challenges"
           className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
@@ -66,6 +73,23 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
         isMember={isMember}
       />
 
+      {isMember && status !== "ended" && members.length === 1 && challenge.memberCount <= 1 && (
+        <InviteFriendsCard name={challenge.name} token={challenge.inviteToken} />
+      )}
+
+      <span role="status" className="sr-only">
+        {savedEarned ? `Saved, ${savedEarned}` : ""}
+      </span>
+      {savedEarned && (
+        <ActivitySaved
+          challenge={challenge}
+          members={members}
+          viewerUid={user.uid}
+          earned={savedEarned}
+          onDismiss={() => setSavedEarned(null)}
+        />
+      )}
+
       {isMember &&
         status === "active" &&
         (() => {
@@ -76,16 +100,17 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
                   challenge={challenge}
                   uid={user.uid}
                   activities={activities}
+                  onSaved={setSavedEarned}
                 />
               );
             case "variety": {
               const me = members.find((m) => m.uid === user.uid);
               return me ? (
-                <VarietyLogForm challenge={challenge} member={me} />
+                <VarietyLogForm challenge={challenge} member={me} onSaved={setSavedEarned} />
               ) : null;
             }
             default:
-              return <LogActivityForm challenge={challenge} uid={user.uid} />;
+              return <LogActivityForm challenge={challenge} uid={user.uid} onSaved={setSavedEarned} />;
           }
         })()}
 
@@ -95,7 +120,8 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
         currentUid={user.uid}
       />
 
-      {challengeScoring(challenge) === "zone" && (
+      {/* No empty charts: these appear with the first logged activity */}
+      {challengeScoring(challenge) === "zone" && activities.length > 0 && (
         <>
           <ZoneAnalytics challenge={challenge} members={members} currentUid={user.uid} />
           <ProgressChart

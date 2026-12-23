@@ -11,6 +11,7 @@ import { firstError } from "@/lib/auth/validation";
 import { localToday } from "@/lib/challenges/scoring";
 import { kindCountFor, varietyKinds } from "@/lib/challenges/variety";
 import { Button } from "@/components/ui/button";
+import { useLogFormOpen } from "@/components/challenges/use-log-form";
 import { formatDateRange } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,12 +21,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function VarietyLogForm({
   challenge,
   member,
+  onSaved,
 }: {
   challenge: Challenge;
   member: ChallengeMember;
+  /** Called with what the entry earned, e.g. "+1 for Climbing" */
+  onSaved: (earned: string) => void;
 }) {
   const kinds = varietyKinds(challenge);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useLogFormOpen();
   const [kindId, setKindId] = useState(kinds[0]?.id ?? "");
   const [date, setDate] = useState(localToday());
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +67,7 @@ export function VarietyLogForm({
         challenge.id,
         member.uid
       );
+      onSaved(maxed ? `${selected.label} was already fully counted` : `+1 for ${selected.label}`);
       setOpen(false);
     } catch {
       setError("Could not save the activity. Please try again.");

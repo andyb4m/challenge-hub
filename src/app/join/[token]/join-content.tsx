@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { JoinCardSkeleton } from "@/components/challenges/join-card-skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -12,7 +13,7 @@ import {
 import { challengeSummary, localToday } from "@/lib/challenges/scoring";
 import { formatDateRange } from "@/lib/format";
 import type { Challenge } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,9 +22,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+/**
+ * The invite landing. Deliberately not behind RequireAuth: most people
+ * opening an invite have no account yet, so they first see what they're
+ * invited to, then sign up and come back here to join. The preview comes
+ * from the public /api/invite/[token]; joining still needs sign-in.
+ */
 export function JoinContent({ token }: { token: string }) {
   const router = useRouter();
-  const { user, profile } = useAuth();
+  const { user, profile, loading } = useAuth();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -43,13 +50,15 @@ export function JoinContent({ token }: { token: string }) {
     );
   }
 
-  if (!challenge || !profile) {
+  // Signed in but the profile is still loading: wait, so a member isn't
+  // briefly offered to join again
+  if (!challenge || loading || (user && !profile)) {
     return <JoinCardSkeleton />;
   }
 
   const eligibility: JoinEligibility = checkJoinEligibility(
     challenge,
-    profile,
+    profile ?? { challengeIds: [] },
     localToday()
   );
 
@@ -94,7 +103,22 @@ export function JoinContent({ token }: { token: string }) {
           {challenge.memberCount === 1 ? "member" : "members"} so far
         </p>
 
-        {eligibility.canJoin ? (
+        {eligibility.canJoin && !user ? (
+          <div className="flex flex-col gap-3 pt-1">
+            <Link
+              href={`/register?next=${encodeURIComponent(`/join/${token}`)}`}
+              className={buttonVariants({ className: "w-full" })}
+            >
+              Create an account to join
+            </Link>
+            <Link
+              href={`/login?next=${encodeURIComponent(`/join/${token}`)}`}
+              className={buttonVariants({ variant: "outline", className: "w-full" })}
+            >
+              I have an account
+            </Link>
+          </div>
+        ) : eligibility.canJoin ? (
           <Button
             onClick={handleJoin}
             disabled={joining}

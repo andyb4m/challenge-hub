@@ -4,6 +4,7 @@ import {
   challengeScoring,
   challengeTypeLabel,
   challengeStatus,
+  daysLeftLabel,
   formatScore,
   formatTotal,
   goalProgress,
@@ -15,6 +16,7 @@ import {
   rankMembers,
   rankMembersForChallenge,
   splitChallengesForHub,
+  standingLine,
 } from "@/lib/challenges/scoring";
 import { DEFAULT_ZONE_CONFIG } from "@/lib/challenges/zone";
 import { VARIETY_KINDS } from "@/lib/challenges/variety";
@@ -330,5 +332,64 @@ describe("challengeTypeLabel", () => {
         varietyConfig: { kinds: [{ id: "a", label: "A", maxCount: 1 }, { id: "b", label: "B", maxCount: 1 }] },
       } as never)
     ).toBe("Variety · 2 sports");
+  });
+});
+
+describe("standingLine", () => {
+  const zone = { scoring: "zone" as const, goal: null, zoneConfig: DEFAULT_ZONE_CONFIG, varietyConfig: null };
+  const run = { ...zone, scoring: "goal" as const, goal: { value: 100, unit: "distance_km" as const } };
+  const p = (uid: string, totalPoints: number) => member({ uid, displayName: uid, totalPoints });
+
+  it("names the next person up and the gap", () => {
+    const ranked = [p("Eleana", 713), p("Andy", 584.5)];
+    expect(standingLine(zone, ranked, "Andy")).toBe("128.5 pts behind Eleana");
+    expect(standingLine(zone, ranked, "Eleana")).toBe("In the lead");
+  });
+
+  it("uses the goal's unit", () => {
+    const ranked = [
+      member({ uid: "a", displayName: "Jakob", totalDistance: 54000 }),
+      member({ uid: "b", totalDistance: 42000 }),
+    ];
+    expect(standingLine(run, ranked, "b")).toBe("12 km behind Jakob");
+  });
+
+  it("says level for ties and for gaps too small to show", () => {
+    expect(standingLine(zone, [p("A", 10), p("B", 10)], "B")).toBe("Level with A");
+    expect(standingLine(zone, [p("A", 10), p("B", 10)], "A")).toBe("Level with B");
+    const close = [
+      member({ uid: "a", displayName: "A", totalDistance: 5010 }),
+      member({ uid: "b", totalDistance: 5000 }),
+    ];
+    expect(standingLine(run, close, "b")).toBe("Level with A");
+  });
+
+  it("shows gaps below one in any browser language (German writes 0,5)", () => {
+    const original = Number.prototype.toLocaleString;
+    Number.prototype.toLocaleString = function () {
+      return original.call(this, "de-DE");
+    };
+    try {
+      const near = [
+        member({ uid: "a", displayName: "A", totalDistance: 5500 }),
+        member({ uid: "b", totalDistance: 5000 }),
+      ];
+      expect(standingLine(run, near, "b")).toBe("0,5 km behind A");
+    } finally {
+      Number.prototype.toLocaleString = original;
+    }
+  });
+
+  it("doesn't call anyone the leader before the first activity", () => {
+    expect(standingLine(zone, [p("A", 0), p("B", 0)], "A")).toBe("Nobody has logged yet");
+    expect(standingLine(zone, [p("A", 0)], "stranger")).toBe("");
+  });
+});
+
+describe("daysLeftLabel", () => {
+  it("counts today and the end date", () => {
+    expect(daysLeftLabel("2026-12-31", "2026-12-19")).toBe("13 days left");
+    expect(daysLeftLabel("2026-12-31", "2026-12-30")).toBe("2 days left");
+    expect(daysLeftLabel("2026-12-31", "2026-12-31")).toBe("Last day");
   });
 });

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { RequireAuth } from "@/components/auth/require-auth";
+import { ActiveChallengeCard } from "@/components/challenges/active-challenge-card";
 import { ChallengeCard } from "@/components/challenges/challenge-card";
 import { ChallengeListSkeleton } from "@/components/challenges/challenge-list-skeleton";
 import { HubHeader } from "@/components/challenges/hub-header";
@@ -12,7 +13,7 @@ import {
 } from "@/components/challenges/recent-activity-card";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useMyChallenges, useMyOverview } from "@/lib/challenges/hooks";
-import { localToday, splitChallengesForHub } from "@/lib/challenges/scoring";
+import { challengeStatus, localToday, splitChallengesForHub } from "@/lib/challenges/scoring";
 
 function ChallengesContent() {
   const { profile } = useAuth();
@@ -44,9 +45,17 @@ function ChallengesContent() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {current.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
-            ))}
+            {current.map((challenge) =>
+              profile && challengeStatus(challenge, localToday()) === "active" ? (
+                <ActiveChallengeCard
+                  key={challenge.id}
+                  challenge={challenge}
+                  viewerUid={profile.uid}
+                />
+              ) : (
+                <ChallengeCard key={challenge.id} challenge={challenge} />
+              )
+            )}
           </div>
         )}
       </section>

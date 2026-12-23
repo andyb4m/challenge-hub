@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLogFormOpen } from "@/components/challenges/use-log-form";
 import { cn } from "@/lib/utils";
 import { formatDateRange } from "@/lib/format";
 
@@ -96,14 +97,17 @@ export function ZoneLogForm({
   challenge,
   uid,
   activities,
+  onSaved,
 }: {
   challenge: Challenge;
   uid: string;
   activities: Activity[];
+  /** Called with what the entry earned, e.g. "+44.5 pts" */
+  onSaved: (earned: string) => void;
 }) {
   const { user } = useAuth();
   const config = challenge.zoneConfig ?? DEFAULT_ZONE_CONFIG;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useLogFormOpen();
   const [kind, setKind] = useState<ZoneActivityKind>("zone-training");
   const [date, setDate] = useState(localToday());
   const [zones, setZones] = useState(EMPTY_ZONE_TIMES);
@@ -226,6 +230,7 @@ export function ZoneLogForm({
     setSubmitting(true);
     try {
       await logZoneActivity(input, challenge, uid);
+      onSaved(`+${zoneActivityPoints(input, config).toLocaleString()} pts`);
       setZones(EMPTY_ZONE_TIMES);
       setOpen(false);
     } catch {
