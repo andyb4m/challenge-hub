@@ -22,7 +22,7 @@ Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-han
 | Auth / DB | Firebase Auth (email/password + Google), Firestore project `challenge-hub-4917e` |
 | Storage | Firebase Storage **disabled** (see decisions) |
 | Hosting | Netlify native Git integration (`fit-challenge-hub.netlify.app`) — **not** a GitHub Actions deploy (tried, broken, removed) |
-| Tests | Vitest + RTL, `src/lib/**` only — no component tests, by convention |
+| Tests | Vitest + RTL, `src/lib/**` only — no component tests, by convention. `firestore.rules` has its own emulator suite: `npm run test:rules` (needs Java), also a CI job |
 | Activity source | Strava OAuth + webhook. Garmin is hypothetical, not started |
 | State | SWR-style hooks in `src/lib/challenges/hooks.ts`; React Context only for auth |
 | Design review | Vendored `impeccable` skill (`.claude/skills/impeccable/`, pinned, no hooks — see its `UPSTREAM.md`). Advisory only: this file and `ui-conventions.md` win where they conflict |
@@ -34,7 +34,7 @@ Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-han
 - **Scoring type only via `challengeScoring()`**, never the raw `Challenge.scoring` field (absent on old docs = `"goal"`).
 - **Writes are atomic** (batch or transaction). Strava reconcile uses a transaction — a read-then-batch here was a real race condition.
 - **Never trust webhook payloads.** Strava events only decide *what* to re-fetch with our own credentials.
-- **`firestore.rules` changes don't deploy with code** — they must be manually republished in the Firebase console.
+- **`firestore.rules` changes don't deploy with code** — they must be manually republished in the Firebase console. Each one needs a case in `tests/rules/` for what must still work and what must be refused.
 - **No new UI dependency for menus/dialogs/popovers** — reuse the hand-rolled `AccountMenu` pattern.
 
 ## Confirmed product decisions (don't re-litigate without asking)
@@ -43,6 +43,8 @@ Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-han
 - Zone rules **are** creator-editable (reversed an earlier "fixed defaults" decision), same footing as variety kinds.
 - Registration stays open; only joining a specific challenge needs an invite link.
 - Variety challenges are manual-entry only — Strava `sport_type` can't map onto a custom kind catalog. Goal and zone challenges sync.
+- Strava sync stays, including synced workouts on the shared leaderboard (Andreas, Dec 2026), knowing that Strava's API agreement limits showing a user's data to that user. If Strava cuts access, manual logging and screenshot scan carry the app.
+- The current look stays; three alternative directions were shown and declined (Dec 2026).
 - No Strava backfill: only workouts started after connecting sync, so they never duplicate hand-logged entries.
 - PWA, not app stores. Capacitor wrapping deferred (Apple review risk, OAuth rework).
 - Account deletion removes the user's own data but does not cascade-delete challenges they created (`createdBy` is left dangling). Accepted tradeoff.

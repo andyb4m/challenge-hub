@@ -17,7 +17,7 @@ next-env.d.ts
 # Testing
 coverage/
 
-# Logs
+# Logs (includes the Firebase emulators' *-debug.log)
 *.log
 npm-debug.log*
 
