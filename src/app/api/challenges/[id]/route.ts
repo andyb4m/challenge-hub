@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
-import { COLLECTIONS } from "@/lib/firebase/collections";
+import { COLLECTIONS, isDocId } from "@/lib/firebase/collections";
 
 /**
  * Creator-only: permanently deletes a challenge, cascading to every
@@ -27,6 +27,10 @@ export async function DELETE(
     ({ uid } = await adminAuth().verifyIdToken(idToken));
   } catch {
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+  }
+
+  if (!isDocId(id)) {
+    return NextResponse.json({ error: "not-found" }, { status: 404 });
   }
 
   const db = adminDb();

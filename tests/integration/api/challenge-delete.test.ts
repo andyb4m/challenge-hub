@@ -89,6 +89,15 @@ describe("DELETE /api/challenges/[id]", () => {
     expect(res.status).toBe(404);
   });
 
+  it("returns 404 for an id that is really a path into a nested document", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "u1" });
+    const { req, params } = makeRequest("c1/members/u1", "good");
+    const res = await DELETE(req, { params });
+    expect(res.status).toBe(404);
+    expect(mockChallengeGet).not.toHaveBeenCalled();
+    expect(mockBatchCommit).not.toHaveBeenCalled();
+  });
+
   it("returns 403 for a non-creator", async () => {
     mockVerifyIdToken.mockResolvedValue({ uid: "friend" });
     mockChallengeGet.mockResolvedValue({

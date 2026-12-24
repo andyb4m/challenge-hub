@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
+  challengeDetailsSchema,
   createChallengeSchema,
   isDateInChallengeWindow,
+  loggedDateSpan,
   manualActivitySchema,
   varietyActivitySchema,
   zoneActivitySchema,
@@ -306,5 +308,42 @@ describe("isDateInChallengeWindow", () => {
   it("rejects dates outside the window", () => {
     expect(isDateInChallengeWindow("2026-06-30", challenge)).toBe(false);
     expect(isDateInChallengeWindow("2026-08-01", challenge)).toBe(false);
+  });
+});
+
+describe("challengeDetailsSchema", () => {
+  const details = {
+    name: "  Winter base  ",
+    description: "",
+    startDate: "2026-12-01",
+    endDate: "2026-12-31",
+  };
+
+  it("trims the name and accepts a one-day challenge", () => {
+    expect(challengeDetailsSchema.parse(details).name).toBe("Winter base");
+    expect(challengeDetailsSchema.safeParse({ ...details, endDate: "2026-12-01" }).success).toBe(true);
+  });
+
+  it("applies the same limits as creating a challenge", () => {
+    expect(challengeDetailsSchema.safeParse({ ...details, name: "ab" }).success).toBe(false);
+    expect(challengeDetailsSchema.safeParse({ ...details, description: "x".repeat(501) }).success).toBe(false);
+    expect(challengeDetailsSchema.safeParse({ ...details, endDate: "2026-11-30" }).success).toBe(false);
+    expect(challengeDetailsSchema.safeParse({ ...details, startDate: "" }).success).toBe(false);
+  });
+});
+
+describe("loggedDateSpan", () => {
+  it("finds the first and last logged day, whatever the order", () => {
+    expect(
+      loggedDateSpan([
+        { startDate: "2026-12-10T18:00:00Z" },
+        { startDate: "2026-12-03T06:00:00Z" },
+        { startDate: "2026-12-07" },
+      ])
+    ).toEqual({ first: "2026-12-03", last: "2026-12-10" });
+  });
+
+  it("is null when nothing is logged", () => {
+    expect(loggedDateSpan([])).toBeNull();
   });
 });

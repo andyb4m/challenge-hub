@@ -98,17 +98,34 @@ export const zoneConfigSchema = z.object({
     }),
 });
 
+const challengeName = z
+  .string()
+  .trim()
+  .min(3, "Name must be at least 3 characters")
+  .max(60, "Name must be at most 60 characters");
+const challengeDescription = z
+  .string()
+  .trim()
+  .max(500, "Description must be at most 500 characters");
+const END_BEFORE_START = {
+  message: "End date must not be before the start date",
+  path: ["endDate"],
+};
+
+/** What the creator can still change after creation (not type, goal or rules). */
+export const challengeDetailsSchema = z
+  .object({
+    name: challengeName,
+    description: challengeDescription,
+    startDate: dateString,
+    endDate: dateString,
+  })
+  .refine((c) => c.endDate >= c.startDate, END_BEFORE_START);
+
 export const createChallengeSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(3, "Name must be at least 3 characters")
-      .max(60, "Name must be at most 60 characters"),
-    description: z
-      .string()
-      .trim()
-      .max(500, "Description must be at most 500 characters"),
+    name: challengeName,
+    description: challengeDescription,
     scoring: z.enum(CHALLENGE_SCORINGS),
     // Only goal challenges carry a sport and target; zone/variety pass null
     sportType: z.enum(SPORT_TYPES).nullable(),
@@ -126,10 +143,7 @@ export const createChallengeSchema = z
     startDate: dateString,
     endDate: dateString,
   })
-  .refine((c) => c.endDate >= c.startDate, {
-    message: "End date must not be before the start date",
-    path: ["endDate"],
-  })
+  .refine((c) => c.endDate >= c.startDate, END_BEFORE_START)
   .refine((c) => c.scoring !== "goal" || (c.sportType !== null && c.goal !== null), {
     message: "Goal challenges need a sport and a goal",
     path: ["goal"],
@@ -221,3 +235,16 @@ export function isDateInChallengeWindow(
 
 export type CreateChallengeFormInput = z.infer<typeof createChallengeSchema>;
 export type ManualActivityFormInput = z.infer<typeof manualActivitySchema>;
+
+/**
+ * First and last day with a logged activity, or null when nothing is
+ * logged. New challenge dates must still cover them, so no one's points
+ * end up outside the challenge.
+ */
+export function loggedDateSpan(
+  activities: { startDate: string }[]
+): { first: string; last: string } | null {
+  if (activities.length === 0) return null;
+  const days = activities.map((a) => a.startDate.slice(0, 10)).sort();
+  return { first: days[0], last: days[days.length - 1] };
+}

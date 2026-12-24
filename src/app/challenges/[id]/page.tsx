@@ -28,6 +28,8 @@ import { buildZoneProgressChart } from "@/lib/challenges/progress-chart";
 import { VarietyCollection } from "@/components/challenges/variety-collection";
 import { VarietyManageCard } from "@/components/challenges/variety-manage-card";
 import { ZoneManageCard } from "@/components/challenges/zone-manage-card";
+import { ChallengeDetailsCard } from "@/components/challenges/challenge-details-card";
+import { LeaveChallengeCard } from "@/components/challenges/leave-challenge-card";
 import { DeleteChallengeCard } from "@/components/challenges/delete-challenge-card";
 import { DEFAULT_ZONE_CONFIG } from "@/lib/challenges/zone";
 import { ChallengeHeader } from "@/components/challenges/challenge-header";
@@ -149,12 +151,22 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
         currentUid={user.uid}
       />
 
-      {/* Creator tools last, quietly: rule editing as a text link, then delete */}
+      {/* Creator tools last, quietly: editing as text links, then delete */}
       {challenge.createdBy === user.uid && (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <ChallengeDetailsCard challenge={challenge} activities={activities} />
           {challengeScoring(challenge) === "zone" && <ZoneManageCard challenge={challenge} />}
           {challengeScoring(challenge) === "variety" && <VarietyManageCard challenge={challenge} />}
           <DeleteChallengeCard challengeId={challenge.id} />
+        </div>
+      )}
+
+      {isMember && challenge.createdBy !== user.uid && (
+        <div className="flex flex-col border-t border-line pt-4">
+          <LeaveChallengeCard
+            challengeId={challenge.id}
+            activityCount={activities.filter((a) => a.uid === user.uid).length}
+          />
         </div>
       )}
     </main>

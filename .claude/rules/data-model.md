@@ -47,6 +47,8 @@ Creator-editable catalog `Challenge.varietyConfig.kinds: {id, label, maxCount}[]
 All writes are atomic:
 - create challenge = challenge + member + `user.challengeIds` in one batch
 - join = member + `challengeIds` + `memberCount` increment, in a server transaction (`POST /api/invite/[token]/join`), never client-side
+- leave / account deletion = member doc + own activities + `memberCount` decrement + `challengeIds`, in one server transaction (`removeMember`, `src/lib/challenges/membership-server.ts`). The creator can't leave, only delete
+- editing details = name, description and dates by the creator (client write). New dates must still cover every logged activity (`loggedDateSpan`)
 - manual activity log/delete = activity doc + member total increments
 - Strava sync (`reconcileGoalActivity` / `reconcileZoneActivity` in `src/lib/strava/sync.ts`) uses `db.runTransaction`, not a batch — the read-then-batch version was a confirmed, fixed race condition.
 
@@ -70,7 +72,7 @@ Reads on `challenges/{id}` and its `members` / `activities` subcollections requi
 
 ## Admin-SDK routes bypass rules on purpose
 
-`/api/invite/[token]`, `/api/invite/[token]/join` (POST), `/api/account` (DELETE), `/api/strava/{connect,callback,webhook}`, `/api/admin/**`. Where auth is required, each route verifies the caller's Firebase ID token itself — done server-side specifically to avoid Firebase Auth's client-side "recent login" requirement. Server lookups shared between a route handler and `generateMetadata` go in `src/lib/**/*-server.ts` (see `invite-server.ts`), not duplicated.
+`/api/invite/[token]`, `/api/invite/[token]/join` (POST), `/api/challenges/[id]` and `/api/challenges/[id]/membership` (DELETE), `/api/account` (DELETE), `/api/strava/{connect,callback,webhook}`, `/api/admin/**`. Where auth is required, each route verifies the caller's Firebase ID token itself — done server-side specifically to avoid Firebase Auth's client-side "recent login" requirement. Server lookups shared between a route handler and `generateMetadata` go in `src/lib/**/*-server.ts` (see `invite-server.ts`), not duplicated.
 
 ## Claude API (zone screenshot scan)
 
