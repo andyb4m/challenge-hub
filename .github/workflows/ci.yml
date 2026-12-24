@@ -43,3 +43,28 @@ jobs:
           STRAVA_WEBHOOK_VERIFY_TOKEN: test
           NEXT_PUBLIC_BASE_URL: http://localhost:3000
           NEXT_PUBLIC_STRAVA_CLIENT_ID: "0"
+
+  rules:
+    name: Security rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      # The Firestore emulator is a Java program
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test firestore.rules in the emulator
+        run: npm run test:rules

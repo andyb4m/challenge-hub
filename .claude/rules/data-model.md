@@ -58,6 +58,8 @@ One dispatcher in `scoring.ts` (`memberScore` / `rankMembersForChallenge` / `mem
 
 ## Firestore rules
 
+Tested against the real emulator in `tests/rules/` (`npm run test:rules`), using the app's own document builders.
+
 `firestore.rules` is the source of truth, but **publishing to the console is manual** — code changes alone don't take effect, and the two can drift. If behavior doesn't match the repo, check the console copy first.
 
 `users/{uid}` is owner-only, and two fields are server-owned: `strava` (a client may only set it to `null`, to disconnect; otherwise a member could claim another athlete's id and receive their webhook events) and `screenshotScans` (the daily paid-scan counter; a client may not touch it). Any new server-written field on the user doc needs the same lock.
