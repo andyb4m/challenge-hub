@@ -9,9 +9,10 @@ import { findChallengeByTokenServer } from "@/lib/challenges/invite-server";
  */
 export async function GET(
   _request: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
-  const challenge = await findChallengeByTokenServer(params.token);
+  const { token } = await params;
+  const challenge = await findChallengeByTokenServer(token);
   if (!challenge) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
   }

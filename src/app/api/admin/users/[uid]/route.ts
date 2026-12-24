@@ -9,8 +9,9 @@ import { sortByRecency } from "@/lib/challenges/scoring";
 /** Admin-only: one user's profile + their full activity history across every challenge. */
 export async function GET(
   request: Request,
-  { params }: { params: { uid: string } }
+  { params }: { params: Promise<{ uid: string }> }
 ) {
+  const { uid } = await params;
   const authHeader = request.headers.get("authorization") ?? "";
   const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!idToken) {
@@ -29,7 +30,7 @@ export async function GET(
   }
 
   const db = adminDb();
-  const userSnap = await db.collection(COLLECTIONS.users).doc(params.uid).get();
+  const userSnap = await db.collection(COLLECTIONS.users).doc(uid).get();
   if (!userSnap.exists) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
   }
@@ -47,7 +48,7 @@ export async function GET(
     challenges.map(async (challenge) => {
       const snap = await db
         .collection(COLLECTIONS.activities(challenge.id))
-        .where("uid", "==", params.uid)
+        .where("uid", "==", uid)
         .get();
       return snap.docs.map((d) => {
         const activity = d.data() as Activity;

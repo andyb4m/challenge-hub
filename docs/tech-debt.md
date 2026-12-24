@@ -7,4 +7,5 @@ Open items only. When one is done, delete it (the PR carries the history) and, i
 - [ ] **Datenschutz placeholder**: Firestore server region (Firebase console → Firestore → location) is needed for the EU-transfer clause. Flagged inline on the page.
 - [ ] **Strava dashboard "Website" field** still shows the old `runningchallenge.netlify.app`. Cosmetic only, not used by OAuth.
 - [ ] **No formal accessibility audit** (contrast, screen readers, WCAG 2.1 AA). Baseline practices are in `.claude/rules/ui-conventions.md`.
-- [ ] **Next.js 14 is out of support** (since Oct 2025), as is Node 20 (Apr 2026). Upgrade to supported versions in a dedicated PR (`package.json`, `netlify.toml`, both workflows). Until then `/_next/image` stays off via `images.unoptimized` in `next.config.mjs`.
+- [ ] **Node 22 support ends in April 2027.** Move to 24 (`netlify.toml`, both workflows, `engines`, local install).
+- [ ] **Firebase SDKs and zod are major versions behind** (`firebase` 10, `firebase-admin` 12, `zod` 3) and show up in `npm audit`. Upgrade each on its own.

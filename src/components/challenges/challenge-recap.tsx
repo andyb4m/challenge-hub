@@ -39,6 +39,9 @@ export function ChallengeRecapLauncher(props: RecapProps) {
     if (!ready) return;
     // "See recap" links elsewhere (the home screen) open it on purpose
     if (window.location.hash === "#recap") {
+      // Opening depends on the URL and localStorage, which only exist after
+      // hydration, so this can't be derived during render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOpen(true);
       return;
     }
@@ -118,7 +121,9 @@ export function ChallengeRecap({
   // Read through a ref so the listener (registered once) always sees the
   // current slide, without re-registering on every step.
   const handlers = useRef({ next, back, onClose });
-  handlers.current = { next, back, onClose };
+  useEffect(() => {
+    handlers.current = { next, back, onClose };
+  });
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") handlers.current.onClose();

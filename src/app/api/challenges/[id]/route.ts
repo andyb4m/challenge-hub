@@ -13,8 +13,9 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
  */
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const authHeader = request.headers.get("authorization") ?? "";
   const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!idToken) {
@@ -29,7 +30,7 @@ export async function DELETE(
   }
 
   const db = adminDb();
-  const challengeRef = db.collection(COLLECTIONS.challenges).doc(params.id);
+  const challengeRef = db.collection(COLLECTIONS.challenges).doc(id);
   const challengeSnap = await challengeRef.get();
   if (!challengeSnap.exists) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
@@ -39,8 +40,8 @@ export async function DELETE(
   }
 
   const [memberDocs, activityDocs] = await Promise.all([
-    db.collection(COLLECTIONS.members(params.id)).get(),
-    db.collection(COLLECTIONS.activities(params.id)).get(),
+    db.collection(COLLECTIONS.members(id)).get(),
+    db.collection(COLLECTIONS.activities(id)).get(),
   ]);
 
   const batch = db.batch();
@@ -51,7 +52,7 @@ export async function DELETE(
     // already gone (e.g. a stale member doc) without failing the batch.
     batch.set(
       db.collection(COLLECTIONS.users).doc(memberDoc.id),
-      { challengeIds: FieldValue.arrayRemove(params.id) },
+      { challengeIds: FieldValue.arrayRemove(id) },
       { merge: true }
     );
   });

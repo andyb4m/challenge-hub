@@ -57,7 +57,7 @@ function makeRequest(id: string, token?: string) {
     method: "DELETE",
     headers: token ? { authorization: `Bearer ${token}` } : {},
   });
-  return { req, params: { id } };
+  return { req, params: Promise.resolve({ id }) };
 }
 
 describe("DELETE /api/challenges/[id]", () => {

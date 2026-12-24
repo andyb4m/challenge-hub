@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { ChallengeDetailSkeleton } from "@/components/challenges/challenge-detail-skeleton";
@@ -164,11 +164,12 @@ function ChallengeDetail({ challengeId }: { challengeId: string }) {
 export default function ChallengePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = use(params);
   return (
     <RequireAuth>
-      <ChallengeDetail challengeId={params.id} />
+      <ChallengeDetail challengeId={id} />
     </RequireAuth>
   );
 }

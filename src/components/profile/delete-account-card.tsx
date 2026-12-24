@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { User as FirebaseUser } from "firebase/auth";
 import { deleteAccount } from "@/lib/auth/service";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,6 @@ import {
 } from "@/components/ui/card";
 
 export function DeleteAccountCard({ user }: { user: FirebaseUser }) {
-  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +22,10 @@ export function DeleteAccountCard({ user }: { user: FirebaseUser }) {
     setError(null);
     try {
       await deleteAccount(user);
-      router.push("/");
+      // Full load, not router.push: signing out also makes RequireAuth
+      // redirect to /login?next=/profile, and that would win the race
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
     } catch {
       setError(
         "Could not delete your account. Please try again, or email us."

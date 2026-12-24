@@ -1,7 +1,7 @@
 ---
 name: verify
 description: Run the full pre-commit verification for this repo (type-check, lint, tests, clean production build) and report a pass/fail table. Use before every commit, before opening a PR, or when asked whether the code is green.
-allowed-tools: Bash(npx tsc *), Bash(npx next lint), Bash(npx next lint *), Bash(npx vitest *), Bash(npm run test:rules), Bash(npx next build), Bash(rm -rf .next), Bash(npm ci)
+allowed-tools: Bash(npx tsc *), Bash(npm run lint), Bash(npx vitest *), Bash(npm run test:rules), Bash(npx next build), Bash(rm -rf .next), Bash(npm ci)
 ---
 
 # Verify
@@ -10,7 +10,7 @@ Run these in order. **Stop at the first failure**, show the relevant error outpu
 
 1. If `node_modules` is missing: `npm ci`
 2. Type-check: `npx tsc --noEmit`
-3. Lint: `npx next lint`
+3. Lint: `npm run lint`
 4. Tests: `npx vitest run`
 5. Only if `firestore.rules`, a document builder or a client write changed: `npm run test:rules` (starts a Firestore emulator, needs Java)
 6. Clean production build: `rm -rf .next && npx next build && rm -rf .next`

@@ -6,9 +6,10 @@ import { JoinContent } from "./join-content";
 export async function generateMetadata({
   params,
 }: {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }): Promise<Metadata> {
-  const challenge = await findChallengeByTokenServer(params.token);
+  const { token } = await params;
+  const challenge = await findChallengeByTokenServer(token);
 
   if (!challenge) {
     return { title: "Invite | Challenge Hub" };
@@ -35,10 +36,15 @@ export async function generateMetadata({
   };
 }
 
-export default function JoinPage({ params }: { params: { token: string } }) {
+export default async function JoinPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const { token } = await params;
   return (
     <main className="flex min-h-[70vh] items-center justify-center px-5 py-8">
-      <JoinContent token={params.token} />
+      <JoinContent token={token} />
     </main>
   );
 }
