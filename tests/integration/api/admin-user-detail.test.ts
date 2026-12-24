@@ -32,7 +32,7 @@ function makeRequest(uid: string, token?: string) {
   const req = new Request(`http://localhost/api/admin/users/${uid}`, {
     headers: token ? { authorization: `Bearer ${token}` } : {},
   });
-  return { req, params: { uid } };
+  return { req, params: Promise.resolve({ uid }) };
 }
 
 describe("GET /api/admin/users/[uid]", () => {

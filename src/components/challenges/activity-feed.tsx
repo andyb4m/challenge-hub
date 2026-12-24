@@ -85,7 +85,7 @@ export function ActivityFeed({
   const [deleteError, setDeleteError] = useState<
     { id: string; message: string } | null
   >(null);
-  const [sortBy, setSortBy] = useState<SortKey>("date");
+  const [chosenSort, setChosenSort] = useState<SortKey>("date");
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [mineOnly, setMineOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -132,13 +132,9 @@ export function ActivityFeed({
     return options;
   }, [activities]);
 
-  // Defensive: if the available options ever narrow out from under the
-  // current selection (e.g. this component were reused across challenge
-  // types without remounting), fall back to the one option that's always
-  // offered rather than silently sorting by a hidden key.
-  useEffect(() => {
-    if (!sortOptions.includes(sortBy)) setSortBy("date");
-  }, [sortOptions, sortBy]);
+  // Options can narrow out from under the choice (the last entry with
+  // points deleted, say): fall back to the one that's always offered.
+  const sortBy = sortOptions.includes(chosenSort) ? chosenSort : "date";
 
   // Menu pattern: opening moves focus onto the current choice
   const sortIndex = Math.max(sortOptions.indexOf(sortBy), 0);
@@ -180,14 +176,6 @@ export function ActivityFeed({
     return [...filtered].sort((a, b) => withValue(b) - withValue(a));
   }, [filtered, sortBy]);
 
-  // Re-paging on sort/filter change (rather than keeping the scroll
-  // position) so "show more" always reveals the next slice of the
-  // *current* view — otherwise switching sort or the "mine only" filter
-  // after scrolling deep in could show an arbitrary, order-crossing slice.
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [sortBy, mineOnly]);
-
   const visible = sorted.slice(0, visibleCount);
   const remaining = sorted.length - visible.length;
 
@@ -218,7 +206,11 @@ export function ActivityFeed({
                 variant="ghost"
                 size="icon"
                 className={cn(mineOnly && "bg-raised text-foreground")}
-                onClick={() => setMineOnly((v) => !v)}
+                onClick={() => {
+                  setMineOnly((v) => !v);
+                  // Start the new view from its first page
+                  setVisibleCount(PAGE_SIZE);
+                }}
                 aria-pressed={mineOnly}
                 aria-label="Only my activities"
                 title="Only my activities"
@@ -258,7 +250,8 @@ export function ActivityFeed({
                         aria-checked={key === sortBy}
                         tabIndex={-1}
                         onClick={() => {
-                          setSortBy(key);
+                          setChosenSort(key);
+                          setVisibleCount(PAGE_SIZE);
                           setSortMenuOpen(false);
                           sortTriggerRef.current?.focus();
                         }}

@@ -81,7 +81,7 @@ function call(token = TOKEN, idToken: string | null = "good") {
     method: "POST",
     headers: idToken ? { authorization: `Bearer ${idToken}` } : {},
   });
-  return POST(req, { params: { token } });
+  return POST(req, { params: Promise.resolve({ token }) });
 }
 
 describe("POST /api/invite/[token]/join", () => {

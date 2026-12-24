@@ -33,7 +33,7 @@ describe("GET /api/invite/[token]", () => {
     });
 
     const res = await GET(new Request("http://localhost/api/invite/abc123"), {
-      params: { token: "abc123" },
+      params: Promise.resolve({ token: "abc123" }),
     });
 
     expect(res.status).toBe(200);
@@ -49,7 +49,7 @@ describe("GET /api/invite/[token]", () => {
     mockGet.mockResolvedValue({ empty: true, size: 0, docs: [] });
 
     const res = await GET(new Request("http://localhost/api/invite/nope"), {
-      params: { token: "nope" },
+      params: Promise.resolve({ token: "nope" }),
     });
 
     expect(res.status).toBe(404);
@@ -66,7 +66,7 @@ describe("GET /api/invite/[token]", () => {
     });
 
     const res = await GET(new Request("http://localhost/api/invite/abc123"), {
-      params: { token: "abc123" },
+      params: Promise.resolve({ token: "abc123" }),
     });
 
     expect(res.status).toBe(404);

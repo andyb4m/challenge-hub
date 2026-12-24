@@ -200,6 +200,25 @@ export async function logVarietyActivity(
   await batch.commit();
 }
 
+export type ChallengeDetails = Pick<
+  Challenge,
+  "name" | "description" | "startDate" | "endDate"
+>;
+
+/** Creator-only: rename the challenge or change its description and dates. */
+export async function updateChallengeDetails(
+  challengeId: string,
+  details: ChallengeDetails
+): Promise<void> {
+  const { name, description, startDate, endDate } = details;
+  await updateDoc(doc(firestoreDb(), COLLECTIONS.challenges, challengeId), {
+    name,
+    description,
+    startDate,
+    endDate,
+  });
+}
+
 /** Creator-only: replace the variety challenge's kind list. */
 export async function updateVarietyKinds(
   challengeId: string,
@@ -343,6 +362,24 @@ export async function deleteChallenge(
   });
   if (!res.ok) {
     throw new Error("Failed to delete challenge");
+  }
+}
+
+/**
+ * Leaves a challenge, removing the user's own activities from it. Goes
+ * through /api/challenges/[id]/membership: the rules never let a client
+ * delete a member doc.
+ */
+export async function leaveChallenge(
+  challengeId: string,
+  idToken: string
+): Promise<void> {
+  const res = await fetch(`/api/challenges/${challengeId}/membership`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!res.ok) {
+    throw new Error("Failed to leave challenge");
   }
 }
 

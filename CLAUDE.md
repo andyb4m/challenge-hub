@@ -1,6 +1,6 @@
 # Challenge Hub
 
-Next.js 14 platform where small friend groups create and compete in fitness challenges, with activity sync from Strava. ~15 users, soft ceiling a few hundred. **Simplicity and low operating cost beat scalability** — prefer the boring solution.
+Next.js 16 platform where small friend groups create and compete in fitness challenges, with activity sync from Strava. ~15 users, soft ceiling a few hundred. **Simplicity and low operating cost beat scalability** — prefer the boring solution.
 
 This file is a reference, not a changelog. Update sections in place; history lives in `git log` and PRs. Area-specific detail lives in `.claude/rules/` and loads automatically when you work on matching files:
 
@@ -17,7 +17,7 @@ Open items: `docs/tech-debt.md`. Zone-scoring origin: `docs/legacy-summerfit-han
 
 | Concern | Choice |
 |---|---|
-| Framework | Next.js 14 App Router, TypeScript strict |
+| Framework | Next.js 16 App Router (React 19), TypeScript strict. `params` is a Promise: `await` it in server code, `use()` it in client pages |
 | Styling | Tailwind + hand-written shadcn-style primitives in `src/components/ui/` (**no shadcn CLI**, just `clsx` + `tailwind-merge`) |
 | Auth / DB | Firebase Auth (email/password + Google), Firestore project `challenge-hub-4917e` |
 | Storage | Firebase Storage **disabled** (see decisions) |
@@ -65,4 +65,4 @@ A new auth flow, a new external integration, a new category of stored personal d
 
 ## Local environment
 
-Windows + VS Code, Node 22 (Netlify and CI use Node 20). `npm run dev` → `http://localhost:3000`. Env vars: see `.env.local.example`. **Never wrap `.env.local` values in quotes** — a quoted `FIREBASE_ADMIN_PROJECT_ID` once silently broke every Admin-SDK call with an opaque `aud`-mismatch. In PowerShell, `curl` is `Invoke-WebRequest`; use `curl.exe`.
+Windows + VS Code, Node 22 (same on Netlify and CI). `npm run dev` → `http://localhost:3000`. Env vars: see `.env.local.example`. **Never wrap `.env.local` values in quotes** — a quoted `FIREBASE_ADMIN_PROJECT_ID` once silently broke every Admin-SDK call with an opaque `aud`-mismatch. In PowerShell, `curl` is `Invoke-WebRequest`; use `curl.exe`.

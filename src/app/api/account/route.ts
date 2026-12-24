@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
+import { removeMember } from "@/lib/challenges/membership-server";
 
 /**
  * GDPR right-to-erasure: deletes the caller's own member docs and
@@ -41,27 +41,7 @@ export async function DELETE(request: Request) {
     : [];
 
   for (const challengeId of challengeIds) {
-    const batch = db.batch();
-
-    // challengeIds is client-writable, so only decrement memberCount where
-    // the user really is a member; otherwise anyone could lower the count
-    // of a challenge they never joined by listing its id and deleting.
-    const memberRef = db.doc(`${COLLECTIONS.members(challengeId)}/${uid}`);
-    const memberSnap = await memberRef.get();
-    if (memberSnap.exists) {
-      batch.delete(memberRef);
-      batch.update(db.collection(COLLECTIONS.challenges).doc(challengeId), {
-        memberCount: FieldValue.increment(-1),
-      });
-    }
-
-    const activities = await db
-      .collection(COLLECTIONS.activities(challengeId))
-      .where("uid", "==", uid)
-      .get();
-    activities.docs.forEach((activityDoc) => batch.delete(activityDoc.ref));
-
-    await batch.commit();
+    await removeMember(db, challengeId, uid);
   }
 
   await userRef.delete();

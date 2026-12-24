@@ -1,10 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Turns off the /_next/image endpoint (it answers 404). The app only uses
-  // plain <img> tags, and Next 14 no longer gets fixes for that endpoint's
-  // critical advisories (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4). Don't
-  // re-enable it before upgrading to a supported Next.js version.
+  // plain <img> tags, and that endpoint has had several critical
+  // advisories, so it stays off for as long as nothing needs it.
   images: { unoptimized: true },
+  // Always send metadata in <head>. By default Next streams it into <body>
+  // for clients it doesn't recognise as bots, so a messenger missing from
+  // its list would show invite links (/join/[token]) without a preview.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
       // The terms of service were folded into the privacy page (Dec 2026).

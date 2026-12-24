@@ -24,8 +24,9 @@ import type { User } from "@/types";
  */
 export async function POST(
   request: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
+  const { token } = await params;
   const authHeader = request.headers.get("authorization") ?? "";
   const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!idToken) {
@@ -39,10 +40,10 @@ export async function POST(
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   }
 
-  if (!isWellFormedInviteToken(params.token)) {
+  if (!isWellFormedInviteToken(token)) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
   }
-  const challenge = await findChallengeByTokenServer(params.token);
+  const challenge = await findChallengeByTokenServer(token);
   if (!challenge) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
   }

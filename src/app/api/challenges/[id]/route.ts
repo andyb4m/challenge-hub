@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
-import { COLLECTIONS } from "@/lib/firebase/collections";
+import { COLLECTIONS, isDocId } from "@/lib/firebase/collections";
 
 /**
  * Creator-only: permanently deletes a challenge, cascading to every
@@ -13,8 +13,9 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
  */
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const authHeader = request.headers.get("authorization") ?? "";
   const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!idToken) {
@@ -28,8 +29,12 @@ export async function DELETE(
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   }
 
+  if (!isDocId(id)) {
+    return NextResponse.json({ error: "not-found" }, { status: 404 });
+  }
+
   const db = adminDb();
-  const challengeRef = db.collection(COLLECTIONS.challenges).doc(params.id);
+  const challengeRef = db.collection(COLLECTIONS.challenges).doc(id);
   const challengeSnap = await challengeRef.get();
   if (!challengeSnap.exists) {
     return NextResponse.json({ error: "not-found" }, { status: 404 });
@@ -39,8 +44,8 @@ export async function DELETE(
   }
 
   const [memberDocs, activityDocs] = await Promise.all([
-    db.collection(COLLECTIONS.members(params.id)).get(),
-    db.collection(COLLECTIONS.activities(params.id)).get(),
+    db.collection(COLLECTIONS.members(id)).get(),
+    db.collection(COLLECTIONS.activities(id)).get(),
   ]);
 
   const batch = db.batch();
@@ -51,7 +56,7 @@ export async function DELETE(
     // already gone (e.g. a stale member doc) without failing the batch.
     batch.set(
       db.collection(COLLECTIONS.users).doc(memberDoc.id),
-      { challengeIds: FieldValue.arrayRemove(params.id) },
+      { challengeIds: FieldValue.arrayRemove(id) },
       { merge: true }
     );
   });

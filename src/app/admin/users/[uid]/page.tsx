@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -123,8 +123,9 @@ function AdminUserDetailContent({ uid }: { uid: string }) {
 export default function AdminUserDetailPage({
   params,
 }: {
-  params: { uid: string };
+  params: Promise<{ uid: string }>;
 }) {
+  const { uid } = use(params);
   return (
     <RequireAuth>
       <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
@@ -135,7 +136,7 @@ export default function AdminUserDetailPage({
           <ArrowLeftIcon />
           Admin
         </Link>
-        <AdminUserDetailContent uid={params.uid} />
+        <AdminUserDetailContent uid={uid} />
       </main>
     </RequireAuth>
   );

@@ -57,7 +57,7 @@ function makeRequest(id: string, token?: string) {
     method: "DELETE",
     headers: token ? { authorization: `Bearer ${token}` } : {},
   });
-  return { req, params: { id } };
+  return { req, params: Promise.resolve({ id }) };
 }
 
 describe("DELETE /api/challenges/[id]", () => {
@@ -87,6 +87,15 @@ describe("DELETE /api/challenges/[id]", () => {
     const { req, params } = makeRequest("ghost", "good");
     const res = await DELETE(req, { params });
     expect(res.status).toBe(404);
+  });
+
+  it("returns 404 for an id that is really a path into a nested document", async () => {
+    mockVerifyIdToken.mockResolvedValue({ uid: "u1" });
+    const { req, params } = makeRequest("c1/members/u1", "good");
+    const res = await DELETE(req, { params });
+    expect(res.status).toBe(404);
+    expect(mockChallengeGet).not.toHaveBeenCalled();
+    expect(mockBatchCommit).not.toHaveBeenCalled();
   });
 
   it("returns 403 for a non-creator", async () => {
